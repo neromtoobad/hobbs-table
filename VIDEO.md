@@ -1,8 +1,10 @@
 # Recording the 3-minute pitch over the demo
 
-The rules want a real person: your face and your own voice. AI video or voice is not considered. So
-`video/hobbs-table-demo.mp4` (1:55, no sound) is the screen part, a real round on Sepolia cut with captions. You put
-your face in a corner and talk over it.
+The rule is "real-person pitch only; AI-generated video or voice will not be considered." It does not ask for your
+face, so the camera is optional; your own voice is what counts. `video/hobbs-table-demo.mp4` (1:55, no sound) is the
+screen part, a real round on Sepolia cut with captions. You talk over it, with your face in a corner if you like.
+
+**Voice only:** skip step 1 below and say the intro over the title card instead of to camera.
 
 ## Record it (QuickTime, about 5 minutes)
 

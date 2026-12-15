@@ -12,7 +12,8 @@
 - [x] Clear documentation (README)
 - [x] Public GitHub repo: https://github.com/neromtoobad/hobbs-table
 - [x] Contract source verified on Sourcify and Blockscout
-- [ ] **3-minute video pitch by a real person.** Your face and your own voice. AI video or voice is not considered.
+- [ ] **3-minute video pitch by a real person.** The rule: "real-person pitch only; AI-generated video or voice will not
+  be considered." Your own voice is required; your face on camera is optional (not stated in the rules).
   The screen part is ready: `video/hobbs-table-demo.mp4` (1:55, a real Sepolia round with captions, no sound).
   How to record your face and voice over it, and what to say: [VIDEO.md](VIDEO.md).
 - [ ] **X post** introducing the project
