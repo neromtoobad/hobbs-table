@@ -2,13 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sealed Cups · Crown on Zama</title>
-    <meta name="description" content="Liar's Dice on encrypted dice. Your cup is yours alone, Hobb's is sealed until your bid is locked, and every reveal is checked onchain. Zama Protocol on Sepolia." />
-    <link rel="icon" href="/die.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#120d09" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Crown · Hobb’s sealed table on Zama</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M4 24 L6 9 L12 15 L16 6 L20 15 L26 9 L28 24 Z%22 fill=%22%23d6b26e%22 stroke=%22%2315110d%22 stroke-width=%221.5%22/%3E%3C/svg%3E" />
+    <meta name="description" content="Crown, the 3D realm of Vael, with a confidential Liar’s Dice table: ten dice rolled as FHE ciphertexts on the Zama Protocol (Sepolia). You decrypt only your own cup; Hobb decides on his sealed one." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!-- The land, fetched while the script parses (the loading screen waits on these). -->
+    <link rel="preload" href="/tex/grass.jpg" as="image" crossorigin="anonymous" />
+    <link rel="preload" href="/tex/dirt.jpg" as="image" crossorigin="anonymous" />
+    <link rel="preload" href="/tex/rock.jpg" as="image" crossorigin="anonymous" />
+    <link rel="preload" href="/tex/wheat.jpg" as="image" crossorigin="anonymous" />
+    <link rel="preload" href="/tex/sand.jpg" as="image" crossorigin="anonymous" />
+    <link rel="preload" href="/tex/marsh.jpg" as="image" crossorigin="anonymous" />
   </head>
   <body>
     <div id="root"></div>
