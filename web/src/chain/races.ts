@@ -1,6 +1,6 @@
 // The Marlowe Hippodrome on chain (Races.sol): read the latest race, keep the track showing it, and do the chores any
 // player may do (start a race at the off, settle it once the whips are in, call the next one). Bets and whips are paid
-// in $CROWN; the contract runs the race in its own simulator, the same whole-number race the track draws (raceSim.ts).
+// in gold; the contract runs the race in its own simulator, the same whole-number race the track draws (raceSim.ts).
 import { live, showChainRace, type ChainRaceView } from '../realm/race.ts';
 import { HOUSES } from '../realm/layout.ts';
 import { fmt, note } from '../realm/ledger.ts';
@@ -10,9 +10,9 @@ import { racesAbi } from './abi.ts';
 /** Matches the contract: betting closes at the off; the race starts (its seed drawn from that block), and whips count
  *  for the first 40 s from the start. */
 export const WHIP_SECS = 40;
-/** What a whip costs, in $CROWN (Races.whipCost). */
+/** What a whip costs, in gold (Races.whipCost). */
 export const WHIP_COST = 10;
-/** The smallest bet, in $CROWN (Races.minBet). */
+/** The smallest bet, in gold (Races.minBet). */
 export const MIN_BET = 10;
 /** ETH a player needs before trying to settle: ~13.3M gas limit at 0.012 gwei, plus a little. */
 export const SETTLE_ETH = 0.00017;
@@ -99,9 +99,9 @@ export async function callRace(quiet = false) {
 
 export async function bet(house: number, crown: number) {
   const cv = live.chain!;
-  await call(`Backing House ${HOUSES[house].name} with ${crown} $CROWN`, 'races', 'bet', [cv.n, house, wei(crown)]);
+  await call(`Backing House ${HOUSES[house].name} with ${crown} gold`, 'races', 'bet', [cv.n, house, wei(crown)]);
   live.race.backed = house;
-  note(`Backed House ${HOUSES[house].name} with ${crown} $CROWN in race ${cv.n}, on chain.`, house);
+  note(`Backed House ${HOUSES[house].name} with ${crown} gold in race ${cv.n}, on chain.`, house);
   await pollRace();
 }
 
@@ -109,7 +109,7 @@ export async function whip(house: number) {
   const cv = live.chain!;
   const s = await call(`Cracking the whip for ${HOUSES[house].name}`, 'races', 'whip', [cv.n, house]);
   const w = ev<{ tick: number }>(s, 'Whip');
-  note(`Cracked a whip for House ${HOUSES[house].name} in race ${cv.n} at tick ${w?.tick ?? '?'}: ${WHIP_COST} $CROWN, counted as favour.`, house);
+  note(`Cracked a whip for House ${HOUSES[house].name} in race ${cv.n} at tick ${w?.tick ?? '?'}: ${WHIP_COST} gold, counted as favour.`, house);
   await pollRace();
 }
 
@@ -117,7 +117,7 @@ export async function collect() {
   const cv = live.chain!;
   const s = await call('Collecting your winnings', 'races', 'claimRace', [cv.n]);
   const got = units(ev<{ amount: bigint }>(s, 'RaceClaimed')?.amount ?? 0n);
-  note(`Collected ${fmt(got)} $CROWN from race ${cv.n}, on chain.`);
+  note(`Collected ${fmt(got)} gold from race ${cv.n}, on chain.`);
   await pollRace();
 }
 

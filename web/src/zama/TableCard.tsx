@@ -1,5 +1,5 @@
 // The Library table's cards at Hobb's sealed table: what is hidden from whom, the wallet, the onchain ledger (intro),
-// and both cups with the settled record (result). Shown by games/GameHud.tsx in place of Crown's $CROWN stake lines.
+// and both cups with the settled record (result). Shown by games/GameHud.tsx in place of Crown's gold stake lines.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { CUPS, EXPLORER, connect, hasWallet, ledger, onZama, warmZama, zama, type Ledger } from './table.ts';
 

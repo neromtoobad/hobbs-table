@@ -1,4 +1,4 @@
-// Top left in play: sign in, who you are (address, $CROWN, ETH for gas), and what is being signed right now.
+// Top left in play: sign in, who you are (address, gold, ETH for gas), and what is being signed right now.
 import { useEffect, useState } from 'react';
 import { NearMark } from '../NearMark.tsx';
 import { CHAIN, EXPLORER, chain, disconnect, onChain, openSignIn, refresh, restore, short, useChain } from './evm.ts';
@@ -33,7 +33,7 @@ export function ChainBar() {
         <div className="who" title={`Signed in on ${CHAIN.name} as ${c.account}`}>
           <NearMark size={13} />
           <a href={`${EXPLORER}/address/${c.account}`} target="_blank" rel="noreferrer"><b>{c.me?.name || short(c.account)}</b></a>
-          <span>{fmt(c.balance)} $CROWN · {c.eth < 0.00001 ? 'out of gas' : `${c.eth.toFixed(5)} ETH`}</span>
+          <span>{fmt(c.balance)} gold · {c.eth < 0.00001 ? 'out of gas' : `${c.eth.toFixed(5)} ETH`}</span>
           <button onClick={() => void disconnect()} aria-label="Sign out">×</button>
         </div>
       ) : (

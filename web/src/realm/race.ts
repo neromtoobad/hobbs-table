@@ -32,7 +32,7 @@ export interface ChainRaceView {
   settled: boolean; order: number[]; finishMs: number[];
   /** The simulator failed and every bet can be taken back. */
   voided?: boolean;
-  /** $CROWN backed on each house, and what the winners share once settled. */
+  /** gold backed on each house, and what the winners share once settled. */
   pools: number[]; payout: number;
   /** Your ticket: bets per house, whips used, and what claiming would pay now. */
   ticket?: { bets: number[]; whips: number; claimed: boolean; owed?: number };

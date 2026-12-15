@@ -186,4 +186,4 @@ export function leaveRoom() {
   }, fade.dur / 2);
 }
 
-if (import.meta.env.DEV) Object.assign(window, { __rooms: { enterRoom, leaveRoom, ROOMS, LIB_ROOM, THRONE_HALL } });
+if (import.meta.env.DEV) Object.assign(window, { __rooms: { enterRoom, leaveRoom, ROOMS, LIB_ROOM, THRONE_HALL, libDoor } });

@@ -13,3 +13,7 @@ video/src.mp4
 video/cap/
 video/*.png
 video/vo/
+video/frames-walk/
+video/frames-walk.json
+video/frames-walk.txt
+video/walk.mp4

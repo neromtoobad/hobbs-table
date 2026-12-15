@@ -1,8 +1,8 @@
-// Crown on an Arbitrum chain (Robinhood Chain testnet today; see chains.ts): the Realm and Races contracts, $CROWN, and a game key kept in this browser.
+// Crown on an Arbitrum chain (Robinhood Chain testnet today; see chains.ts): the Realm and Races contracts, gold, and a game key kept in this browser.
 //
 // Signing in (Google, or just a name; see SignIn.tsx and api/lord.ts) leaves the player's own key in this browser.
 // Every transaction is signed here with it: no wallet, no popups. The sign-in server sends a little ETH for gas and
-// some test $CROWN. Everything that costs $CROWN (hall entries, the Gate's toll, Library stakes, bets, whips) is pulled
+// some test gold. Everything that costs gold (hall entries, the Gate's toll, Library stakes, bets, whips) is pulled
 // by the contract with transferFrom, so before the first paid action the Realm and the Races are approved once.
 //
 // Contract calls return nothing to us, so `call` waits for the receipt and decodes its events: the game reads its
@@ -58,7 +58,7 @@ export interface ChainMe {
   /** The halls you have won a round in (8 is the Library). */
   halls_won: number[];
   plays: number; wins: number; raced: boolean; joinedEver: boolean;
-  /** When the faucet will give you more test $CROWN (ms since the epoch; 0: now). */
+  /** When the faucet will give you more test gold (ms since the epoch; 0: now). */
   faucetAt: number;
 }
 
@@ -72,7 +72,7 @@ export const chain = {
   signInHint: '',
   realm: undefined as ChainRealm | undefined,
   me: undefined as ChainMe | undefined,
-  /** Your $CROWN. */
+  /** Your gold. */
   balance: 0,
   /** Your ETH, for gas. */
   eth: 0,
@@ -254,8 +254,8 @@ const ERRORS: Record<string, string | ((args: readonly unknown[]) => string)> = 
   NoSuchRace: 'There is no such race.',
   // Faucet and token
   TooSoon: (a) => `The faucet gives once a day. Come back at ${new Date(Number(a[0]) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`,
-  ERC20InsufficientBalance: 'Not enough $CROWN. Claim some at the Mint.',
-  ERC20InsufficientAllowance: 'The contract isn’t approved to take $CROWN yet. Try again.',
+  ERC20InsufficientBalance: 'Not enough gold. Claim some at the Mint.',
+  ERC20InsufficientAllowance: 'The contract isn’t approved to take gold yet. Try again.',
 };
 /** A plain-English reason for a failed call. */
 export function plain(e: unknown): string {
@@ -306,7 +306,7 @@ export const ev = <T = Record<string, unknown>>(s: Sent, name: string) => s.even
 
 type Target = 'realm' | 'races' | 'token' | 'faucet';
 const ABIS: Record<Target, Abi> = { realm: realmAbi as unknown as Abi, races: racesAbi as unknown as Abi, token: crownAbi as unknown as Abi, faucet: faucetAbi as unknown as Abi };
-/** Calls that pull $CROWN, by contract: they need the approval first. */
+/** Calls that pull gold, by contract: they need the approval first. */
 const PAID: Record<string, string[]> = { realm: ['enter', 'stake', 'seal', 'fundLibrary', 'addToPot'], races: ['bet', 'whip'] };
 
 // One transaction at a time from this browser, so nonces never collide (a background race chore and a hall entry).
@@ -355,7 +355,7 @@ async function send(to: Target, functionName: string, args: readonly unknown[]):
   return { hash, events: decodeLogs(r.logs), gasUsed: r.gasUsed };
 }
 
-/** The Realm and the Races may take $CROWN from this player: approved once, for a large allowance, quietly. */
+/** The Realm and the Races may take gold from this player: approved once, for a large allowance, quietly. */
 const approved = new Set<Address>();
 export async function ensureApproved(spender: Address) {
   const who = account?.address;
@@ -372,7 +372,7 @@ export function call(what: string, to: Target, functionName: string, args: reado
     if (!quiet) { chain.busy = what; chain.error = ''; emitChain(); }
     try {
       if (PAID[to]?.includes(functionName)) {
-        if (!quiet) { chain.busy = `${what} (approving $CROWN, once)`; emitChain(); }
+        if (!quiet) { chain.busy = `${what} (approving gold, once)`; emitChain(); }
         await ensureApproved(ADDR.realm);
         await ensureApproved(ADDR.races);
         if (!quiet) { chain.busy = what; emitChain(); }

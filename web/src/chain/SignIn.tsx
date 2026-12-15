@@ -1,5 +1,5 @@
 // Sign in to play: Google, or just a name. Either way the player gets a key for Robinhood Chain testnet that lives in
-// this browser, a little ETH for gas and some test $CROWN (see api/lord.ts). Nothing in the game ever asks a wallet.
+// this browser, a little ETH for gas and some test gold (see api/lord.ts). Nothing in the game ever asks a wallet.
 import { useEffect, useRef, useState } from 'react';
 import type { Hex } from 'viem';
 import { NearMark } from '../NearMark.tsx';
@@ -50,7 +50,7 @@ export async function lordByName(name: string, onBusy: (s: string) => void = () 
   const { key, address } = newKey();
   onBusy('Sealing your name…');
   const nonce = await work(address, cfg.pow);
-  onBusy('Sending you gas and test $CROWN…');
+  onBusy('Sending you gas and test gold…');
   await post({ via: 'name', address, nonce });
   await signInLord(address, key, 'name', nameSlug(name));
   onBusy('Writing your name on chain…');
@@ -76,7 +76,7 @@ export function SignIn({ suggest = '' }: { suggest?: string }) {
       window.google!.accounts.id.initialize({
         client_id: cfg.google, ux_mode: 'popup', auto_select: false, itp_support: true,
         callback: async (r: { credential: string }) => {
-          setErr(''); setBusy('Sending you gas and test $CROWN…');
+          setErr(''); setBusy('Sending you gas and test gold…');
           try {
             const out = await post({ via: 'google', credential: r.credential });
             await signInLord(out.address, out.key!, 'google');
@@ -101,7 +101,7 @@ export function SignIn({ suggest = '' }: { suggest?: string }) {
         <button className="x" onClick={closeSignIn} aria-label="Close">×</button>
         <div className="signin-on"><RobinhoodChain h={22} /><span>testnet</span></div>
         <h2>Sign in to the realm</h2>
-        <p className="lede">Sign in and Crown makes you a testnet key with a little gas and some test $CROWN. Hall rounds, seals and bets all sign right here, with no wallet and no popups.</p>
+        <p className="lede">Sign in and the game makes you a testnet key with a little gas and some test gold. Hall rounds, seals and bets all sign right here, with no wallet and no popups.</p>
 
         {lords.length > 0 && (
           <div className="again">{lords.map((l) => (

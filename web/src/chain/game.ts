@@ -1,4 +1,4 @@
-// What the game asks of the purse: on chain (Robinhood Chain testnet, in $CROWN) when signed in, and on the practice
+// What the game asks of the purse: on chain (Robinhood Chain testnet, in gold) when signed in, and on the practice
 // purse otherwise. Results come from the events of each call's receipt.
 import { HOUSES } from '../realm/layout.ts';
 import { choosePractice, claimPractice, flags, fmt, ledger, note, practiceEntry } from '../realm/ledger.ts';
@@ -9,9 +9,9 @@ import { coins, fanfare } from '../realm/sound.ts';
 /** Coin on the counter when a trade goes through. */
 const ding = (got: number, n: number) => { if (got > 0) coins(n); return got; };
 
-/** Your $CROWN: on chain the real test token, in practice the purse in this browser. (One token; the house doesn't matter.) */
+/** Your gold: on chain the real test token, in practice the purse in this browser. (One token; the house doesn't matter.) */
 export const held = (_h?: number) => (onChain() ? chain.balance : ledger.crown);
-/** A hall's entry in $CROWN: on chain from the contract, in practice the same default amounts. */
+/** A hall's entry in gold: on chain from the contract, in practice the same default amounts. */
 export const entryOf = (h: number, _practice?: number) => (onChain() && chain.realm ? units(chain.realm.houses[h]?.entry) : practiceEntry(h));
 /** Favour: on chain a house's whole favour this season; in practice your rounds won there. */
 export const houseFavour = (h: number) => (onChain() ? units(chain.realm?.houses[h]?.favour) : ledger.favour[h] ?? 0);
@@ -20,18 +20,18 @@ export const myFavour = (h: number) => (onChain() ? (chain.me?.house === h ? uni
 /** The house you joined this season on chain (undefined: none yet, or practising). */
 export const joinedHouse = () => (onChain() ? chain.me?.house : undefined);
 
-// ---------- The practice Mint (practice $CROWN, kept in this browser) ----------
+// ---------- The practice Mint (practice gold, kept in this browser) ----------
 
 export async function claimPracticeCrown(): Promise<number> { return ding(claimPractice(), 6); }
 export function standWith(h: number) { choosePractice(h); fanfare(false); }
 
-// ---------- The Mint on chain: test $CROWN, and joining a house ----------
+// ---------- The Mint on chain: test gold, and joining a house ----------
 
-/** Take the faucet's daily test $CROWN. */
+/** Take the faucet's daily test gold. */
 export async function claimFaucet() {
-  const s = await call('Claiming test $CROWN from the faucet', 'faucet', 'claim');
+  const s = await call('Claiming test gold from the faucet', 'faucet', 'claim');
   const got = units(ev<{ amount: bigint }>(s, 'Claimed')?.amount);
-  note(`Took ${fmt(got)} test $CROWN from the faucet at the Aldous Mint.`);
+  note(`Took ${fmt(got)} test gold from the faucet at the Aldous Mint.`);
   coins(6);
   return got;
 }
@@ -56,7 +56,7 @@ export async function setName(name: string, quiet = false) {
 
 // ---------- The halls ----------
 
-/** $CROWN put on Hobb's table for one wager on chain (the Library's smallest stake). */
+/** gold put on Hobb's table for one wager on chain (the Library's smallest stake). */
 export const LIB_STAKE = 10;
 /** The Gate's toll: its trial is a drive the chain can't see, so its seal is paid for (85% to the season pot). */
 export const GATE_TOLL = 10;
@@ -64,17 +64,17 @@ export const GATE_TOLL = 10;
 export const JUDGED = [0, 2];
 
 const seeds = new Map<number, number>();
-/** A hall round's entry on chain: $CROWN under the fee rule, counted as favour. The Library takes a stake instead.
+/** A hall round's entry on chain: gold under the fee rule, counted as favour. The Library takes a stake instead.
  *  Resolves to the round id. */
 export async function enterHall(hall: number, library: boolean): Promise<number> {
   if (library) {
-    const s = await call(`Staking ${LIB_STAKE} $CROWN at Hobb’s table`, 'realm', 'stake', [wei(LIB_STAKE)]);
+    const s = await call(`Staking ${LIB_STAKE} gold at Hobb’s table`, 'realm', 'stake', [wei(LIB_STAKE)]);
     const st = ev<{ round: bigint }>(s, 'Staked');
     if (!st) throw new Error('The stake went through but the chain sent no round.');
     return Number(st.round);
   }
   const fee = fmt(units(chain.realm?.houses[hall]?.entry ?? 0n));
-  const s = await call(`Paying the entry: ${fee} $CROWN`, 'realm', 'enter', [hall]);
+  const s = await call(`Paying the entry: ${fee} gold`, 'realm', 'enter', [hall]);
   const e = ev<{ round: bigint; judged: boolean; seed: number }>(s, 'Entered');
   if (!e) throw new Error('The entry went through but the chain sent no round.');
   if (e.judged) seeds.set(Number(e.round), Number(e.seed));
@@ -113,7 +113,7 @@ export async function library(round?: number): Promise<Library> {
     cup: v.open ? { mine: [...v.mine], height: Number(v.height) } : null,
   };
 }
-/** What a true bid pays back in all, in $CROWN, when Hobb's cup must show `need` more of the face (0 if none). */
+/** What a true bid pays back in all, in gold, when Hobb's cup must show `need` more of the face (0 if none). */
 export const libPays = (lib: Library, stake: number, need: number) =>
   need < 1 || need > 5 ? 0 : (stake * lib.of / lib.odds[need - 1]) * (1 - lib.edge_bps / 10_000);
 /** What is wagered of a stake: the stake less the edge, taken when you sit down. */
@@ -131,12 +131,12 @@ export async function bidLibrary(round: number, count: number, face: number): Pr
 }
 
 /** Take a Warden's seal on chain (the contract checks what it can see; a seal it refuses stays a practice seal). The
- *  Gate's seal costs its toll in $CROWN. */
+ *  Gate's seal costs its toll in gold. */
 export async function takeSeal(i: number) {
   if (!onChain()) return false;
   if (chain.me?.seals.includes(SEAL_NAMES[i])) return true;
   try {
-    await call(i === 0 ? `Paying the Gate’s toll: ${GATE_TOLL} $CROWN` : 'Sealing it on chain', 'realm', 'seal', [i], i !== 0);
+    await call(i === 0 ? `Paying the Gate’s toll: ${GATE_TOLL} gold` : 'Sealing it on chain', 'realm', 'seal', [i], i !== 0);
     return true;
   } catch { return false; }
 }
@@ -161,11 +161,11 @@ export async function endSeason(): Promise<number | null> {
   return h;
 }
 
-/** Take your share of a crowned season's pot (paid in $CROWN). */
+/** Take your share of a crowned season's pot (paid in gold). */
 export async function claimCrown(season: number, amount: number) {
-  await call(`Taking your share of the season pot: ${fmt(amount)} $CROWN`, 'realm', 'claimCrown', [season]);
+  await call(`Taking your share of the season pot: ${fmt(amount)} gold`, 'realm', 'claimCrown', [season]);
   fanfare(true); coins(10);
-  note(`Took ${fmt(amount)} $CROWN from the pot of season ${season}, on chain.`);
+  note(`Took ${fmt(amount)} gold from the pot of season ${season}, on chain.`);
 }
 
 /** The faucet's next claim time, for the Mint (0: now). */

@@ -21,7 +21,7 @@ export function Loader() {
   return (
     <div className={`loader ${ready ? 'out' : ''}`} role="status" aria-live="polite">
       <div className="loader-in">
-        <div className="loader-mark">Crown</div>
+        <div className="loader-mark">Hobb’s Table</div>
         <div className="loader-sub">The realm of Vael</div>
         <div className="loader-bar"><i style={{ width: `${Math.max(pct, Loader.last = Math.max(Loader.last, pct))}%` }} /></div>
         <div className="loader-line">{ready ? 'Enter' : `${LINES[line]}…`}</div>

@@ -1,6 +1,6 @@
 // The hall games: one per house (and Liar's Dice in the Library). This file runs a game's life:
 //   intro card (what it is, the keys, the entry) → play (the game owns the camera and the keys) → result card.
-// On chain the entry is paid in $CROWN (85% to the season pot, 10% treasury, 5% burned) and counts as favour for the
+// On chain the entry is paid in gold (85% to the season pot, 10% treasury, 5% burned) and counts as favour for the
 // house you joined; a win counts for the seals. On the practice purse the entry is the house's own coin, burned (bought
 // on its curve first if you hold none), and a win pays from the house treasury.
 import { useSyncExternalStore, type FC } from 'react';
@@ -97,7 +97,7 @@ export function beginRound() {
   if (session.busy) return;
   session.chainRound = undefined;
   session.leaving = 0;
-  // Hobb's table is free in this fork: the sealed round costs only Sepolia gas, and a win pays practice $CROWN.
+  // Hobb's table is free in this fork: the sealed round costs only Sepolia gas, and a win pays practice gold.
   if (r.house === LIBRARY) session.free = true;
   session.staked = r.house === LIBRARY ? (onChain() ? LIB_STAKE : session.free ? 0 : def.entry) : 0;
   session.live = onChain();
@@ -106,7 +106,7 @@ export function beginRound() {
   if (onChain()) {
     const lib = r.house === LIBRARY;
     const cost = lib ? LIB_STAKE : entryOf(r.house, def.entry);
-    if (held(r.house) < cost) { session.error = `You need ${cost} $CROWN for the ${lib ? 'stake' : 'entry'}. Claim some at the Aldous Mint.`; emitPlay(); return; }
+    if (held(r.house) < cost) { session.error = `You need ${cost} gold for the ${lib ? 'stake' : 'entry'}. Claim some at the Aldous Mint.`; emitPlay(); return; }
     session.busy = true; session.error = ''; emitPlay();
     // The contract only takes a hall round from a player who has joined a house: raise your banner first, quietly.
     const ready = !lib && joinedHouse() === undefined && play.seat ? join(play.seat.house) : Promise.resolve();
@@ -116,7 +116,7 @@ export function beginRound() {
       // Cups and Signals are played from the seed the contract rolled, so it can replay the round and judge it.
       if (JUDGED.includes(r.house)) hallPlay.seed = await hallSeed(id);
       session.busy = false; session.chainRound = id;
-      note(lib ? `Staked ${LIB_STAKE} $CROWN at ${def.name} in Quillon's Library, on chain.` : `Played ${def.name} in the hall of House ${hallHouse(r.house).name}: ${cost} $CROWN entry, on chain.`, lib ? undefined : r.house);
+      note(lib ? `Staked ${LIB_STAKE} gold at ${def.name} in Quillon's Library, on chain.` : `Played ${def.name} in the hall of House ${hallHouse(r.house).name}: ${cost} gold entry, on chain.`, lib ? undefined : r.house);
       session.phase = 'play'; session.round++;
       takePressed();
       emitPlay();
@@ -124,11 +124,11 @@ export function beginRound() {
     return;
   }
   if (!session.free && r.house === LIBRARY) {
-    if (!spend(LIB_STAKE, `Staked at ${def.name} in Quillon's Library`)) { session.error = `You need ${LIB_STAKE} practice $CROWN for the stake. Take some at the Aldous Mint.`; emitPlay(); return; }
+    if (!spend(LIB_STAKE, `Staked at ${def.name} in Quillon's Library`)) { session.error = `You need ${LIB_STAKE} practice gold for the stake. Take some at the Aldous Mint.`; emitPlay(); return; }
     session.staked = LIB_STAKE;
   } else if (!session.free) {
     const cost = entryOf(r.house);
-    if (!playBurn(r.house, cost, def.name)) { session.error = `You need ${cost} practice $CROWN for the entry. Take some at the Aldous Mint.`; emitPlay(); return; }
+    if (!playBurn(r.house, cost, def.name)) { session.error = `You need ${cost} practice gold for the entry. Take some at the Aldous Mint.`; emitPlay(); return; }
   } else {
     try { if (!freeUsed().includes(r.house)) localStorage.setItem(freeKey, JSON.stringify([...freeUsed(), r.house])); } catch { /* private window */ }
   }

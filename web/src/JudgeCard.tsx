@@ -49,7 +49,7 @@ export function JudgeCard() {
       act: ['Raise it now', () => { void join(house).catch(() => {}); }],
     },
     {
-      claim: 'Hall rounds are paid in $CROWN',
+      claim: 'Hall rounds are paid in gold',
       how: `Ride to the hall at ${f.seat} and play one round`,
       expect: '85% of the entry goes to the prize pot, 10% to the treasury and 5% is burned',
       done: (me?.plays ?? 0) > 0,
@@ -58,7 +58,7 @@ export function JudgeCard() {
     {
       claim: 'Races are run and settled by the contract',
       how: 'At the Hippodrome, bet on a house (or drive)',
-      expect: 'your $CROWN goes into the pool; after the race the contract runs the same race you watched and pays the winners',
+      expect: 'your gold goes into the pool; after the race the contract runs the same race you watched and pays the winners',
       done: !!me?.raced,
       act: ['Route to the Hippodrome', () => route([STABLES[0], STABLES[1]])],
     },
@@ -75,7 +75,7 @@ export function JudgeCard() {
         <>
           <p className="judge-acct">
             {acct
-              ? <>Signed in as <a href={`${EXPLORER}/address/${acct}`} target="_blank" rel="noreferrer">{acct}</a>, made just now with test $CROWN and a little gas. Every transaction is listed there.</>
+              ? <>Signed in as <a href={`${EXPLORER}/address/${acct}`} target="_blank" rel="noreferrer">{acct}</a>, made just now with test gold and a little gas. Every transaction is listed there.</>
               : busy || 'Making your judge account…'}
           </p>
           <ol>{lines.map((l) => (
