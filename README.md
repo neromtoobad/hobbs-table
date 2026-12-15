@@ -1,8 +1,8 @@
 # Hobb's Table
 
-**Liar's Dice on the Zama Protocol, inside our 3D game Crown.**
+**A 3D medieval game of Liar's Dice on the Zama Protocol, where every die is encrypted.**
 
-**A whole 3D game world with one table where the dice really are hidden.** Crown is our medieval realm: eight houses,
+**A whole 3D game world with one table where the dice really are hidden.** The realm of Vael has eight houses,
 towns, a capital, chariot races, and a hall game behind every keep's door. In this fork, Quillon's Library holds
 **Hobb's Table**, a game of Liar's Dice on the Zama Protocol. Every die is rolled onchain as an encrypted value.
 You can decrypt your own five dice and no one else's. Hobb's five dice stay sealed. He answers your bid by computing on
@@ -81,7 +81,7 @@ On a transparent chain, Liar's Dice cannot exist without a trusted dealer. Here 
 ## Proof it runs on Sepolia
 
 These full rounds were played by [`web-standalone/tools/e2e.ts`](web-standalone/tools/e2e.ts), which uses the same
-`fhe.ts` as the game. More rounds were then played inside Crown itself
+`fhe.ts` as the game. More rounds were then played in the 3D game itself
 ([contract history](https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495)):
 
 | Step | Tx |
@@ -103,7 +103,7 @@ contracts/   Hardhat 3 + @fhevm/hardhat-plugin-v3 (from zama-ai/fhevm-hardhat-te
   contracts/SealedCups.sol      the game (its code name; the contract is deployed under it)
   test/SealedCups.ts            mock-FHE tests: ACL privacy, bad bids, 6 full rounds checked against the rules, forged reveal rejected
   ignition/modules/SealedCups.ts
-web/         Crown (Vite + React + three.js / react-three-fiber) with the Zama table wired in
+web/         the 3D game (Vite + React + three.js / react-three-fiber) with the Zama table wired in
   src/zama/table.ts    the round: connect, roll, peek (user decrypt), bid, reveal (public decrypt + settle)
   src/zama/TableCard.tsx  the table's intro and result cards: wallet, ledger, both cups, settlement link
   src/zama/fhe.ts      @fhevm/sdk 0.14: EIP-712 permit + user decryption, public decryption with checkSignatures args

@@ -6,7 +6,7 @@
 ## Rules checklist (from the announcement)
 
 - [x] A game on the Zama Protocol, deployed to **Sepolia**: `0x7c0B5252b6907494e9921fc3553E6E6ae058f495`
-- [x] Smart contract **and** frontend: https://hobbstable.nerom.site (the whole Crown 3D world; Hobb's Table is in Quillon's Library)
+- [x] Smart contract **and** frontend: https://hobbstable.nerom.site (the whole 3D realm of Vael; the table is in Quillon's Library)
 - [x] Onchain randomness that players can verify (`FHE.randEuint8`, `FHE.checkSignatures` on the reveal)
 - [x] A full round played and verified end to end on Sepolia (README, "Proof it runs on Sepolia")
 - [x] Clear documentation (README)
@@ -34,11 +34,11 @@
 
 **0:00–0:20 · Hook (face on camera)**
 "Liar's Dice is a game about hidden information. On a normal blockchain there is no hidden information: Hobb's dice
-would sit in storage and you could read them and bid the exact count every time. So I took my 3D game Crown and gave
+would sit in storage and you could read them and bid the exact count every time. So I took my 3D realm and gave
 its Library a table where the dice are actually encrypted, on the Zama Protocol."
 
 **0:20–0:45 · The world (screen: ride through the capital)**
-"This is Crown: eight houses, towns, chariot races, a game in every hall. In Quillon's Library sits Hobb Quillon. Here
+"This is the realm of Vael: eight houses, towns, chariot races, a game in every hall. In Quillon's Library sits Hobb Quillon. Here
 he's a smart contract on Sepolia. You get five dice, he gets five, and his nerve is sealed too." Click **Hobb's sealed
 table**.
 
@@ -72,7 +72,7 @@ if you can read Hobb."
 
 > Liar's Dice only works when the dice are hidden. On a public chain they never are.
 >
-> So I built Hobb's Table: Liar's Dice inside my 3D game Crown, on @zama. 10 dice rolled as ciphertexts, you decrypt only your own, and Hobb answers your bid on his encrypted cup. The reveal is KMS-signed and checked onchain.
+> So I built Hobb's Table: a 3D game of Liar's Dice on @zama. 10 dice rolled as ciphertexts, you decrypt only your own, and Hobb answers your bid on his encrypted cup. The reveal is KMS-signed and checked onchain.
 >
 > Play on Sepolia: https://hobbstable.nerom.site
 >
