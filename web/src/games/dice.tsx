@@ -15,7 +15,7 @@ import { burst, voice } from '../realm/sound.ts';
 import type { Room } from '../realm/rooms.ts';
 import { usePlay } from '../realm/play.ts';
 import { gameKeys, gameUi, register, session, type Result } from './host.ts';
-import { EXPLORER, bidAndReveal, sit, zama } from '../zama/table.ts';
+import { EXPLORER, bidAndReveal, liftCups, sit, zama } from '../zama/table.ts';
 
 const TOP = 1.95;      // table height
 const START = 5;       // dice each
@@ -197,7 +197,8 @@ function Play({ room, end }: { room: Room; end: (r: Result) => void }) {
     s.bid = { q, f, who: 'you' }; s.phase = 'wait'; s.t = 0;
     ui.set({ phase: 'wait', bid: s.bid });
     tell(`You bid ${bidText({ q, f })}. Hobb looks at his sealed cup…`);
-    bidAndReveal(q, f, status).then((r) => {
+    const before = zama.lastTx;
+    const lift = (p: ReturnType<typeof bidAndReveal>) => p.then((r) => {
       if (s.done || !alive.current) return;
       s.his = r.hobb; s.yours = r.mine; s.hobbCalled = r.hobbCalled;
       s.reveal = { n: r.total, ok: r.won, loser: r.won ? 'him' : 'you' };
@@ -206,10 +207,18 @@ function Play({ room, end }: { room: Room; end: (r: Result) => void }) {
       say(r.hobbCalled ? any(LINES.call) : `I’ll raise: ${bidText({ q: q + 1, f })}. Call me if you dare.`);
     }).catch((e: Error) => {
       if (s.done || !alive.current) return;
+      const why = (e as { shortMessage?: string }).shortMessage ?? e.message.slice(0, 140);
+      if (zama.lastTx !== before) {
+        // The bid is locked on chain; only the reveal failed. Try lifting the cups again rather than bidding twice.
+        tell(`Lifting the cups failed (${why}). Trying again…`);
+        setTimeout(() => { if (!s.done && alive.current) void lift(liftCups(status)); }, 3000);
+        return;
+      }
       s.bid = undefined; s.phase = 'bid'; s.t = 0;
       ui.set({ phase: 'bid', bid: undefined, status: '' });
-      tell(`The bid didn’t go through: ${(e as { shortMessage?: string }).shortMessage ?? e.message.slice(0, 140)}`);
+      tell(`The bid didn’t go through: ${why}`);
     });
+    void lift(bidAndReveal(q, f, status));
   };
 
   useMemo(() => {

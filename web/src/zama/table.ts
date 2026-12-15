@@ -60,13 +60,18 @@ export async function sit(status: Status): Promise<number[]> {
 
 async function reveal(status: Status): Promise<Reveal> {
   status('Hobb studies his sealed cup… waiting for the encrypted verdict.');
+  // Fetch the KMS-signed cleartexts and check them against the contract before asking the wallet to send: on testnet
+  // the relayer now and then hands back a proof the KMS verifier rejects (KMSInvalidSigner), and a fresh one passes.
   let dec: Awaited<ReturnType<typeof publicDecrypt>> | undefined;
   for (let tries = 0; !dec; tries++) {
     try {
       const handles = await publicClient.readContract({ ...cups, functionName: 'revealHandles', args: [zama.account!] });
-      dec = await publicDecrypt(handles);
+      const d = await publicDecrypt(handles);
+      await publicClient.simulateContract({ ...cups, functionName: 'settle', args: [zama.account!, d.abiEncodedCleartexts, d.decryptionProof], account: zama.account! });
+      dec = d;
     } catch (e) {
-      if (tries >= 24) throw e;
+      if (tries >= 30) throw e;
+      if (tries === 6) status('The KMS is still signing Hobb’s verdict… a few more seconds.');
       await sleep(4000);
     }
   }
@@ -85,6 +90,9 @@ async function reveal(status: Status): Promise<Reveal> {
   }
   throw new Error('Settled, but the result event was not found');
 }
+
+/** Lift both cups of a round whose bid is already locked (after a failed reveal). */
+export const liftCups = (status: Status) => reveal(status);
 
 /** Lock one bid, then lift both cups. */
 export async function bidAndReveal(q: number, f: number, status: Status): Promise<Reveal> {

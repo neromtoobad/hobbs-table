@@ -1,14 +1,16 @@
-# Sealed Cups
+# Crown on Zama: Hobb's sealed table
 
-**Liar's Dice where the dice really are hidden.** You play against Hobb Quillon at the Library table. Every die is rolled
-onchain as an encrypted value. You can decrypt your own five dice and no one else's. Hobb's five dice stay sealed. He
-answers your bid by computing on his ciphertexts, and the whole round is revealed and checked onchain at the end.
+**A whole 3D game world with one table where the dice really are hidden.** Crown is our medieval realm: eight houses,
+towns, a capital, chariot races, and a hall game behind every keep's door. In this fork, Quillon's Library holds
+**Hobb's sealed table**, a game of Liar's Dice on the Zama Protocol. Every die is rolled onchain as an encrypted value.
+You can decrypt your own five dice and no one else's. Hobb's five dice stay sealed. He answers your bid by computing on
+his ciphertexts, and the whole round is revealed and checked onchain at the end.
 
 Built for the **Zama Developer Program, Mainnet Season 5: Confidential Gaming**, on the Zama Protocol (FHEVM) on Sepolia.
-Hobb and his table come from [Crown](https://crown.nerom.site), our medieval racing-and-hall-games world. This repo
-pulls that table out and makes it confidential.
 
-- **Play:** https://sealedcups.nerom.site (Sepolia; any EVM wallet; a round costs well under 0.001 Sepolia ETH)
+- **Play:** https://sealedcups.nerom.site. Take your seat, then click **Hobb's sealed table** (bottom right), or walk to
+  Quillon's Library in Emberfall. You need Sepolia and any EVM wallet, and a round costs well under 0.001 Sepolia ETH.
+  Without a wallet, Hobb plays the open (classic, many-bid) table instead.
 - **Contract:** [`0x7c0B5252b6907494e9921fc3553E6E6ae058f495`](https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495) (Sepolia)
 
 ## The game
@@ -28,7 +30,9 @@ One bid, one answer.
    result.
 
 The skill is in reading Hobb. Bidding exactly the true count always wins, but you only see half the dice. A bold bid
-draws a "Liar!", and a timid one gets raised. The page shows your odds for both answers as you choose your bid.
+draws a "Liar!", and a timid one gets raised. The table shows your odds for both answers as you choose your bid. In 3D,
+the cups rattle while the encrypted roll is mined, your decrypted dice appear under your cup, and Hobb's cup lifts
+only when the KMS-signed reveal is settled.
 
 ## Why it needs confidentiality
 
@@ -50,12 +54,17 @@ On a transparent chain, Liar's Dice cannot exist without a trusted dealer. Here 
 - **Verified reveal.** `settle(player, cleartexts, proof)` calls `FHE.checkSignatures(revealHandles(player), …)`.
   Forged cleartexts revert, and a test covers this. Anyone may settle, because the signatures decide the result, not
   the caller.
-- **Public record.** The `Settled` event carries both hands, the bid, Hobb's choice and the true count. The page's "Last
-  reveals" feed links each round to Etherscan.
+- **Public record.** The `Settled` event carries both hands, the bid, Hobb's choice and the true count. The table links
+  your last transaction on Etherscan.
+- **Bad proofs never reach your wallet.** Before asking you to sign `settle`, the game simulates it against the contract.
+  On testnet the relayer now and then hands back a proof the KMS verifier rejects (`KMSInvalidSigner`). When that
+  happens the game fetches a fresh proof and tries again.
 
 ## Proof it runs on Sepolia
 
-These full rounds were played by [`web/tools/e2e.ts`](web/tools/e2e.ts), which uses the same `fhe.ts` as the browser:
+These full rounds were played by [`web-standalone/tools/e2e.ts`](web-standalone/tools/e2e.ts), which uses the same
+`fhe.ts` as the game. More rounds were then played inside Crown itself
+([contract history](https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495)):
 
 | Step | Tx |
 |---|---|
@@ -76,10 +85,13 @@ contracts/   Hardhat 3 + @fhevm/hardhat-plugin-v3 (from zama-ai/fhevm-hardhat-te
   contracts/SealedCups.sol      the game
   test/SealedCups.ts            mock-FHE tests: ACL privacy, bad bids, 6 full rounds checked against the rules, forged reveal rejected
   ignition/modules/SealedCups.ts
-web/         Vite + React + viem + @fhevm/sdk 0.14
-  src/fhe.ts     user decryption (EIP-712 permit) and public decryption with checkSignatures args
-  src/chain.ts   Sepolia reads and wallet writes
-  src/App.tsx    the table
+web/         Crown (Vite + React + three.js / react-three-fiber) with the Zama table wired in
+  src/zama/table.ts    the round: connect, roll, peek (user decrypt), bid, reveal (public decrypt + settle)
+  src/zama/fhe.ts      @fhevm/sdk 0.14: EIP-712 permit + user decryption, public decryption with checkSignatures args
+  src/zama/sepolia.ts  Sepolia reads and wallet writes
+  src/games/dice.tsx   the Library's Liar's Dice: 3D cups and dice, sealed mode on Sepolia, open mode without a wallet
+  src/realm/offline.ts the rest of the realm runs on the practice purse in the browser (no other chain)
+web-standalone/  the first, plain 2D Sealed Cups page (same contract), kept as a fallback
   tools/e2e.ts   plays a real round on Sepolia from Node
 ```
 
@@ -101,14 +113,17 @@ cd contracts && set -a && . ./.env && set +a && npx hardhat ignition deploy --ne
 
 ## Honest notes
 
-- **Built during the event.** The contract scaffold is Zama's official `fhevm-hardhat-template` (its `FHECounter`
-  example is left in place). The look, Hobb and the Liar's Dice idea come from our earlier game Crown. All code in
-  `SealedCups.sol`, its tests and `web/` was written for this submission.
+- **What was built during the event, and what wasn't.** The 3D world (towns, people, races, the other hall games) is
+  our earlier game [Crown](https://crown.nerom.site), forked here. Its own chain (Robinhood Chain testnet, $CROWN) is
+  switched off in this fork, and the realm runs on a practice purse kept in the browser. Written for this submission:
+  `SealedCups.sol` and its tests, `web/src/zama/*`, the sealed mode of `web/src/games/dice.tsx`, the Zama branding and
+  the one-click table, and all of `web-standalone/`. The contract scaffold is Zama's official `fhevm-hardhat-template`
+  (its `FHECounter` example is left in place).
 - **Single player against the house.** Hobb is the contract. There is no wager and no token: rounds feed a win/loss
-  ledger.
+  ledger onchain.
 - **One bid each.** A full multi-turn table would need a public decryption after every bid. We kept one bid and one
   answer so a round takes three transactions.
 
 ## License
 
-MIT for `SealedCups.sol`, its tests and `web/`. The template parts keep Zama's BSD-3-Clause-Clear license.
+MIT for `SealedCups.sol`, its tests, `web/` and `web-standalone/`. The template parts keep Zama's BSD-3-Clause-Clear license.
