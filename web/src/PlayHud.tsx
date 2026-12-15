@@ -412,7 +412,7 @@ function RoadBook() {
   );
 }
 
-/** One click to Hobb's sealed table in Quillon's Library: the realm's Zama-confidential game (Sepolia). */
+/** One click to Hobb's Table in Quillon's Library: the realm's Zama-confidential game (Sepolia). */
 function SealedTableButton({ inside }: { inside: number }) {
   const go = () => {
     if (inside !== LIBRARY) enterRoom(LIBRARY);
@@ -420,7 +420,7 @@ function SealedTableButton({ inside }: { inside: number }) {
   };
   return (
     <button type="button" className="sealed-table-btn" onClick={go} title="Liar's Dice on encrypted dice, on the Zama Protocol (Sepolia)">
-      <span className="zt">Hobb’s sealed table</span>
+      <span className="zt">Hobb’s Table</span>
       <span className="zs">Liar’s Dice · <img src="/zama-wordmark.svg" alt="Zama" /> FHE</span>
     </button>
   );

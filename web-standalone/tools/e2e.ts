@@ -1,4 +1,4 @@
-// Plays one full round of Sealed Cups on Sepolia from Node, with the same fhe.ts the browser uses.
+// Plays one full round of Hobb's Table on Sepolia from Node, with the same fhe.ts the browser uses.
 // Usage: PLAYER_KEY=0x... node tools/e2e.ts [q f]
 import { createPublicClient, createWalletClient, custom, http, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';

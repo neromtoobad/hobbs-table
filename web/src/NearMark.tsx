@@ -10,7 +10,7 @@ export function NearMark({ size = 14 }: { size?: number }) {
 /** The Zama wordmark on Zama yellow: where the realm's confidential table lives (the Zama Protocol, on Sepolia). */
 export function RobinhoodChain({ h = 20, href = `${EXPLORER}/address/${CUPS}` }: { h?: number; href?: string }) {
   return (
-    <a className="zama-badge" style={{ ['--h' as string]: `${h}px` }} href={href} target="_blank" rel="noreferrer" title="Hobb's sealed table: SealedCups on Sepolia">
+    <a className="zama-badge" style={{ ['--h' as string]: `${h}px` }} href={href} target="_blank" rel="noreferrer" title="Hobb's Table: SealedCups on Sepolia">
       <img src="/zama-wordmark.svg" alt="Zama" />
     </a>
   );

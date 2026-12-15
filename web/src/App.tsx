@@ -87,7 +87,7 @@ function Game() {
         <div className="sub">The realm of Vael · eight houses · one Ashen Throne</div>
         <NearPill />
         <div className="top-actions">
-          <a className="ghost proof-link" href="https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495" target="_blank" rel="noreferrer" title="Hobb's sealed table: the SealedCups contract on Sepolia">Contract</a>
+          <a className="ghost proof-link" href="https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495" target="_blank" rel="noreferrer" title="Hobb's Table: the SealedCups contract on Sepolia">Contract</a>
           {mode === 'map' && <button className="ghost" onClick={() => { setPicked(undefined); setFocus({ x: 0, z: 60, dist: 980 }); }}>The whole realm</button>}
           <button className="seat-btn" onClick={() => setMode('play')}>{account || OFFLINE ? 'Take your seat' : 'Sign in & take your seat'}</button>
         </div>

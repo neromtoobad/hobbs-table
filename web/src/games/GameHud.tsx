@@ -47,7 +47,7 @@ export function GameHud() {
     <div className={`game-card ${lib ? 'zcard' : ''}`} style={style}>
       {lib ? <div className="sig glyph"><SealGlyph seal="Library" size={64} /></div> : <img className="sig" src={sig} alt="" />}
       <small>{lib ? 'Quillon’s Library · across the table from Hobb Quillon' : `The hall of House ${h.name}`}</small>
-      <h2>{lib ? 'Hobb’s sealed table' : def.name}</h2>
+      <h2>{lib ? 'Hobb’s Table' : def.name}</h2>
       {lib && <div className="zama-tag">Liar’s Dice, sealed with <img src="/zama-wordmark.svg" alt="Zama" /> FHE · Sepolia</div>}
       <p>{def.pitch}</p>
       <div className="keys">{def.keys.filter(([k]) => !(lib && (live || hasWallet() || zama.account) && k === 'Space')).map(([k, v]) => <div key={k}><kbd>{k}</kbd><span>{v}</span></div>)}</div>
@@ -76,7 +76,7 @@ export function GameHud() {
   if (session.busy) return <div className="game-card result" style={style}><small>{def.name}</small><h2>One moment</h2><p>{c.busy || 'Waiting for the chain'}…</p></div>;
   return (
     <div className={`game-card result ${r.won ? 'won' : 'lost'} ${lib && r.sealed ? 'zcard' : ''}`} style={style}>
-      <small>{lib && r.sealed ? 'Hobb’s sealed table' : def.name}</small>
+      <small>{lib && r.sealed ? 'Hobb’s Table' : def.name}</small>
       <h2>{r.won ? 'Won' : 'Lost'}</h2>
       <p>{r.line}</p>
       {lib && r.sealed && <SealedResult />}

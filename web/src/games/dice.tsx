@@ -193,7 +193,7 @@ function Play({ room, end }: { room: Room; end: (r: Result) => void }) {
       s.sealed = false;
       ui.set({ wager: false, status: '' });
       deal();
-      tell(/No wallet/.test(e.message) ? 'No wallet here, so it’s the open table. Install MetaMask to play Hobb’s sealed cups on Sepolia.' : `The sealed table didn’t open (${e.message.slice(0, 120)}). Playing the open table.`);
+      tell(/No wallet/.test(e.message) ? 'No wallet here, so it’s the open table. Install MetaMask to play Hobb’s Table on Sepolia.' : `The sealed table didn’t open (${e.message.slice(0, 120)}). Playing the open table.`);
     });
   };
   const bidOnChain = (q: number, f: number) => {

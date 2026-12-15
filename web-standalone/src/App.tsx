@@ -202,7 +202,7 @@ export function App() {
     <div className="page">
       <header className="top">
         <div className="brand">
-          <span className="mark">Sealed Cups</span>
+          <span className="mark">Hobb’s Table</span>
           <span className="sub">a Crown tavern game · Liar's Dice on encrypted dice</span>
         </div>
         <div className="right">

@@ -1,4 +1,4 @@
-# Submitting Crown on Zama (Hobb's sealed table): Zama Developer Program, Season 5
+# Submitting Hobb's Table: Zama Developer Program, Season 5
 
 **Deadline:** Dec 14, 2026, 23:59 AOE, which is **Dec 15, 11:59 UTC (12:59 Lagos)**.
 **Form:** https://forms.zama.org/zama-developer-program-mainnet-season-5-confidential-gaming
@@ -6,7 +6,7 @@
 ## Rules checklist (from the announcement)
 
 - [x] A game on the Zama Protocol, deployed to **Sepolia**: `0x7c0B5252b6907494e9921fc3553E6E6ae058f495`
-- [x] Smart contract **and** frontend: https://sealedcups.nerom.site (the whole Crown 3D world; the sealed table is in Quillon's Library)
+- [x] Smart contract **and** frontend: https://hobbstable.nerom.site (the whole Crown 3D world; Hobb's Table is in Quillon's Library)
 - [x] Onchain randomness that players can verify (`FHE.randEuint8`, `FHE.checkSignatures` on the reveal)
 - [x] A full round played and verified end to end on Sepolia (README, "Proof it runs on Sepolia")
 - [x] Clear documentation (README)
@@ -19,8 +19,8 @@
 
 1. Add **Sepolia** to MetaMask and get a little Sepolia ETH. One round costs well under 0.001 ETH. Faucet:
    https://cloud.google.com/application/web3/faucet/ethereum/sepolia
-2. Open https://sealedcups.nerom.site, click **Take your seat**, pick a lord and a house, then click the yellow
-   **Hobb's sealed table** button (bottom right) and press **E**. Play one round off camera so you know the four
+2. Open https://hobbstable.nerom.site, click **Take your seat**, pick a lord and a house, then click the yellow
+   **Hobb's Table** button (bottom right) and press **E**. Play one round off camera so you know the four
    wallet popups: roll, sign (to decrypt your cup), bid, settle. Keys at the table: **W/S** how many, **A/D** which face,
    **E** bid.
 3. Record your screen with your face in a corner (QuickTime: File → New Movie Recording for the camera, plus
@@ -61,26 +61,26 @@ were public? Here it would break on the first move. Randomness is onchain, the d
 a forged reveal reverts. There's a test for that."
 
 **2:45–3:00 · Close**
-"Crown on Zama, at sealedcups.nerom.site, contract on Sepolia, code on GitHub. Take a seat in the Library and see
+"Hobb's Table, at hobbstable.nerom.site, contract on Sepolia, code on GitHub. Take a seat in the Library and see
 if you can read Hobb."
 
 ## X post (draft: post it yourself)
 
 > Liar's Dice only works when the dice are hidden. On a public chain they never are.
 >
-> So I gave my 3D game Crown a sealed table on @zama: 10 dice rolled as ciphertexts, you decrypt only your own, and Hobb answers your bid on his encrypted cup. The reveal is KMS-signed and checked onchain.
+> So I built Hobb's Table: Liar's Dice inside my 3D game Crown, on @zama. 10 dice rolled as ciphertexts, you decrypt only your own, and Hobb answers your bid on his encrypted cup. The reveal is KMS-signed and checked onchain.
 >
-> Play on Sepolia: https://sealedcups.nerom.site
+> Play on Sepolia: https://hobbstable.nerom.site
 >
 > #ZamaDeveloperProgram #FHE
 
 ## Form answers (paste and edit)
 
-- **Project name:** Crown on Zama: Hobb's sealed table
+- **Project name:** Hobb's Table
 - **One-liner:** A 3D medieval world whose Library holds a Liar's Dice table where every die is encrypted. You see only your own cup, Hobb answers your bid with FHE on his sealed dice, and the reveal is verified onchain.
-- **Live app:** https://sealedcups.nerom.site
+- **Live app:** https://hobbstable.nerom.site
 - **Contract (Sepolia):** 0x7c0B5252b6907494e9921fc3553E6E6ae058f495
-- **Repo:** (after push) https://github.com/neromtoobad/sealed-cups
+- **Repo:** (after push) https://github.com/neromtoobad/hobbs-table
 - **Video:** (your upload link)
 - **X post:** (your post link)
 - **What stays confidential:** your five dice (ACL to you only), Hobb's five dice and his nerve (contract only until your bid is locked), and Hobb's call/raise decision and the result (computed on ciphertexts).

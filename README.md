@@ -1,17 +1,19 @@
-# Crown on Zama: Hobb's sealed table
+# Hobb's Table
+
+**Liar's Dice on the Zama Protocol, inside our 3D game Crown.**
 
 **A whole 3D game world with one table where the dice really are hidden.** Crown is our medieval realm: eight houses,
 towns, a capital, chariot races, and a hall game behind every keep's door. In this fork, Quillon's Library holds
-**Hobb's sealed table**, a game of Liar's Dice on the Zama Protocol. Every die is rolled onchain as an encrypted value.
+**Hobb's Table**, a game of Liar's Dice on the Zama Protocol. Every die is rolled onchain as an encrypted value.
 You can decrypt your own five dice and no one else's. Hobb's five dice stay sealed. He answers your bid by computing on
 his ciphertexts, and the whole round is revealed and checked onchain at the end.
 
 Built for the **Zama Developer Program, Mainnet Season 5: Confidential Gaming**, on the Zama Protocol (FHEVM) on Sepolia.
 
-- **Play:** https://sealedcups.nerom.site. Take your seat, then click **Hobb's sealed table** (bottom right), or walk to
+- **Play:** https://hobbstable.nerom.site. Take your seat, then click **Hobb's Table** (bottom right), or walk to
   Quillon's Library in Emberfall. You need Sepolia and any EVM wallet, and a round costs well under 0.001 Sepolia ETH.
   Without a wallet, Hobb plays the open (classic, many-bid) table instead.
-- **Contract:** [`0x7c0B5252b6907494e9921fc3553E6E6ae058f495`](https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495) (Sepolia)
+- **Contract:** `SealedCups` at [`0x7c0B5252b6907494e9921fc3553E6E6ae058f495`](https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495) (Sepolia)
 
 ## The game
 
@@ -96,7 +98,7 @@ Gas on Sepolia: `roll` ≈ 3.9M, `bid` ≈ 2.6–2.9M, `settle` ≈ 0.5–0.7M.
 
 ```
 contracts/   Hardhat 3 + @fhevm/hardhat-plugin-v3 (from zama-ai/fhevm-hardhat-template)
-  contracts/SealedCups.sol      the game
+  contracts/SealedCups.sol      the game (its code name; the contract is deployed under it)
   test/SealedCups.ts            mock-FHE tests: ACL privacy, bad bids, 6 full rounds checked against the rules, forged reveal rejected
   ignition/modules/SealedCups.ts
 web/         Crown (Vite + React + three.js / react-three-fiber) with the Zama table wired in
@@ -106,7 +108,7 @@ web/         Crown (Vite + React + three.js / react-three-fiber) with the Zama t
   src/zama/sepolia.ts  Sepolia reads and wallet writes
   src/games/dice.tsx   the Library's Liar's Dice: 3D cups and dice, sealed mode on Sepolia, open mode without a wallet
   src/realm/offline.ts the rest of the realm runs on the practice purse in the browser (no other chain)
-web-standalone/  the first, plain 2D Sealed Cups page (same contract), kept as a fallback
+web-standalone/  the first, plain 2D page of the same table (same contract), kept as a fallback
   tools/e2e.ts   plays a real round on Sepolia from Node
 ```
 
