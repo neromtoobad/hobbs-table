@@ -40,7 +40,9 @@ table**.
 
 **0:45–1:30 · Play a round (screen)**
 - Press **E**. The cups rattle while the roll is mined. "One transaction rolls ten dice with FHE randomness. They exist
-  only as ciphertexts."
+  only as ciphertexts." Point at **Hobb's cup, as the chain stores it**: "These five codes are the real ciphertext
+  handles in the contract's storage. That's all anyone can see of his dice. The yellow seal on his cup stays until
+  the reveal."
 - Sign the request. "This signature lets the Zama KMS re-encrypt my five dice for my key only. Nobody else can do that,
   not even the contract owner." Your cup tips over and your dice appear.
 - Pick a bid with W/S and A/D, and read the odds line aloud. "I hold two fours. If Hobb calls I need at least three,
@@ -50,8 +52,8 @@ table**.
 **1:30–2:15 · The reveal (screen)**
 "Hobb answered on his encrypted dice: he counted, compared against his nerve and decided, all inside FHE. Only now
 are the cups made publicly decryptable. The game fetches the KMS-signed values and submits them, and the contract
-verifies the signatures with `checkSignatures` before it records the result." Hobb's cup lifts. Click **Last
-transaction on Sepolia** and show the `Settled` event with both hands.
+verifies the signatures with `checkSignatures` before it records the result." Hobb's cup lifts and the handles turn
+into dice. On the result card, click **Settlement on Etherscan** and show the `Settled` event with both hands.
 
 **2:15–2:45 · Why confidentiality is the game (face)**
 "Take the encryption away and the game is solved. That's the test for this track: would the game break if the state

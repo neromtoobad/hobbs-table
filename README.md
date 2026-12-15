@@ -30,9 +30,18 @@ One bid, one answer.
    result.
 
 The skill is in reading Hobb. Bidding exactly the true count always wins, but you only see half the dice. A bold bid
-draws a "Liar!", and a timid one gets raised. The table shows your odds for both answers as you choose your bid. In 3D,
-the cups rattle while the encrypted roll is mined, your decrypted dice appear under your cup, and Hobb's cup lifts
-only when the KMS-signed reveal is settled.
+draws a "Liar!", and a timid one gets raised. The table shows your odds for both answers as you choose your bid.
+
+What you see at the table:
+
+- **In 3D:** the cups rattle while the encrypted roll is mined. Your decrypted dice appear under your cup. Hobb's cup
+  carries a glowing Zama-yellow seal, and it lifts only when the KMS-signed reveal is settled.
+- **Step tracker:** Roll, Decrypt, Bid, Reveal. Each onchain step links to its transaction on Etherscan.
+- **Hobb's cup as the chain stores it:** five ciphertext handles, read live from the contract. They turn into dice only
+  at the reveal.
+- **Result card:** both cups, the true count, Hobb's answer, your onchain record and the settlement transaction.
+- **Table card:** your wallet and Sepolia balance, and the contract's ledger (rounds settled, players, your wins and
+  best streak).
 
 ## Why it needs confidentiality
 
@@ -59,6 +68,11 @@ On a transparent chain, Liar's Dice cannot exist without a trusted dealer. Here 
 - **Bad proofs never reach your wallet.** Before asking you to sign `settle`, the game simulates it against the contract.
   On testnet the relayer now and then hands back a proof the KMS verifier rejects (`KMSInvalidSigner`). When that
   happens the game fetches a fresh proof and tries again.
+- **No stale dice.** Every read of your round is pinned to the block of your last transaction. Public RPC nodes lag
+  each other by a block or two, and without the pin a lagging node can serve the previous round's handles (still valid
+  ciphertexts you may decrypt), so the table would show last round's cup. We hit this in testing and fixed it.
+- **Fee headroom.** Each round transaction offers four times the current fee estimate as its ceiling, so a Sepolia fee
+  spike does not leave a round pending.
 
 ## Proof it runs on Sepolia
 
@@ -87,6 +101,7 @@ contracts/   Hardhat 3 + @fhevm/hardhat-plugin-v3 (from zama-ai/fhevm-hardhat-te
   ignition/modules/SealedCups.ts
 web/         Crown (Vite + React + three.js / react-three-fiber) with the Zama table wired in
   src/zama/table.ts    the round: connect, roll, peek (user decrypt), bid, reveal (public decrypt + settle)
+  src/zama/TableCard.tsx  the table's intro and result cards: wallet, ledger, both cups, settlement link
   src/zama/fhe.ts      @fhevm/sdk 0.14: EIP-712 permit + user decryption, public decryption with checkSignatures args
   src/zama/sepolia.ts  Sepolia reads and wallet writes
   src/games/dice.tsx   the Library's Liar's Dice: 3D cups and dice, sealed mode on Sepolia, open mode without a wallet
