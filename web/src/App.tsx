@@ -307,7 +307,7 @@ export function App() {
           )}
 
           <div className="card">
-            <h3>Library ledger <small>{stats.rounds} rounds · {stats.players} players</small></h3>
+            <h3>Library ledger <small>{stats.rounds} rounds · {stats.players} {stats.players === 1 ? "player" : "players"}</small></h3>
             {board.length ? (
               <ol className="board">{board.map((b) => <li key={b.player} className={b.player === account ? 'me' : ''}><span className="mono">{short(b.player)}</span><span>{b.wins}–{b.losses}</span><span className="muted">best {b.best}</span></li>)}</ol>
             ) : <p className="muted">No rounds settled yet. Be the first.</p>}
