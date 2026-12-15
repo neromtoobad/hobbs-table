@@ -2,16 +2,25 @@
 
 **A 3D medieval game of Liar's Dice on the Zama Protocol, where every die is encrypted.**
 
+[**Play it**](https://hobbstable.nerom.site) · [**Pitch video (2:42)**](https://youtu.be/r2JVFrcHzcs) · [**Contract on Sepolia**](https://eth-sepolia.blockscout.com/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495?tab=contract) · [**X thread**](https://x.com/neromstudio/status/2132796259698430108)
+
+![Hobb's Table: your five dice, decrypted for your key alone, beside Hobb's sealed cup](docs/table.jpg)
+
 > **Disclaimer:** This project is not audited, endorsed or operated by Zama. Use at your own risk.
 
-
 **A whole 3D game world with one table where the dice really are hidden.** The realm of Vael has eight houses,
-towns, a capital, chariot races, and a hall game behind every keep's door. In this fork, Quillon's Library holds
+towns, a capital, chariot races, and a hall game behind every keep's door. Quillon's Library holds
 **Hobb's Table**, a game of Liar's Dice on the Zama Protocol. Every die is rolled onchain as an encrypted value.
 You can decrypt your own five dice and no one else's. Hobb's five dice stay sealed. He answers your bid by computing on
 his ciphertexts, and the whole round is revealed and checked onchain at the end.
 
+On a public chain this game can't exist: anyone could read Hobb's cup from storage and bid the exact count every time.
+
 Built for the **Zama Developer Program, Mainnet Season 5: Confidential Gaming**, on the Zama Protocol (FHEVM) on Sepolia.
+
+| The realm of Vael | Both cups lift | The settlement, decoded on Sepolia |
+|---|---|---|
+| ![Riding through town](docs/realm.jpg) | ![The result card after the reveal](docs/reveal.jpg) | ![Settled event on Blockscout](docs/settled.jpg) |
 
 - **Play:** https://hobbstable.nerom.site. Take your seat, then click **Hobb's Table** (bottom right), or walk to
   Quillon's Library in Emberfall. You need Sepolia and any EVM wallet, and a round costs well under 0.001 Sepolia ETH.
@@ -19,6 +28,25 @@ Built for the **Zama Developer Program, Mainnet Season 5: Confidential Gaming**,
 - **Contract:** `SealedCups` at [`0x7c0B5252b6907494e9921fc3553E6E6ae058f495`](https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495) (Sepolia).
   Source verified on [Sourcify](https://sourcify.dev/server/repo-ui/11155111/0x7c0B5252b6907494e9921fc3553E6E6ae058f495)
   and [Blockscout](https://eth-sepolia.blockscout.com/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495?tab=contract).
+
+## How a round flows
+
+```mermaid
+sequenceDiagram
+    participant P as You
+    participant C as SealedCups (Sepolia)
+    participant K as Zama KMS
+    P->>C: roll()
+    Note over C: 10 dice + Hobb's nerve from FHE.randEuint8, stored as ciphertexts
+    P->>K: EIP-712 permit (user decrypt)
+    K-->>P: your 5 dice, for your key only
+    P->>C: bid(count, face)
+    Note over C: Hobb calls or raises with FHE.eq / add / lt / select,<br/>then both cups and the result become publicly decryptable
+    P->>K: public decrypt request
+    K-->>P: cleartexts + KMS signatures
+    P->>C: settle(player, cleartexts, proof)
+    Note over C: FHE.checkSignatures, then emit Settled(both hands, result)
+```
 
 ## The game
 
