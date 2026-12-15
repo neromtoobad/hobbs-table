@@ -35,7 +35,13 @@ export async function connectWallet(): Promise<{ wallet: WalletClient; account: 
 /** Send a contract write from the player's wallet and wait for it. */
 export async function send(wallet: WalletClient, account: Address, functionName: 'roll' | 'bid' | 'settle', args: readonly unknown[] = []) {
   // The wallet's own account: a browser wallet's address, or a local key that signs here (dev test wallet).
-  const hash = await wallet.writeContract({ ...cups, functionName, args: args as never, account: wallet.account ?? account, chain: sepolia } as never);
+  // Sepolia's base fee can triple within minutes. Offer four times the current estimate as the ceiling (only the
+  // real base fee is paid) and a small but real tip, so a round's transaction is not left pending behind a fee spike.
+  const fees = await publicClient.estimateFeesPerGas().then((f) => {
+    const tip = f.maxPriorityFeePerGas > 100_000n ? f.maxPriorityFeePerGas * 2n : 100_000n;
+    return { maxFeePerGas: f.maxFeePerGas * 4n + tip, maxPriorityFeePerGas: tip };
+  }).catch(() => ({}));
+  const hash = await wallet.writeContract({ ...cups, functionName, args: args as never, account: wallet.account ?? account, chain: sepolia, ...fees } as never);
   const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
   if (receipt.status !== 'success') throw new Error(`Transaction reverted: ${hash}`);
   return receipt;
