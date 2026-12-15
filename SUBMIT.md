@@ -85,7 +85,7 @@ if you can read Hobb."
 - **Live app:** https://hobbstable.nerom.site
 - **Contract (Sepolia):** 0x7c0B5252b6907494e9921fc3553E6E6ae058f495
 - **Repo:** https://github.com/neromtoobad/hobbs-table
-- **Video:** (your upload link)
+- **Video:** https://youtu.be/r2JVFrcHzcs
 - **X post:** (your post link)
 - **What stays confidential:** your five dice (ACL to you only), Hobb's five dice and his nerve (contract only until your bid is locked), and Hobb's call/raise decision and the result (computed on ciphertexts).
 - **Fairness:** `FHE.randEuint8` dice committed in the roll transaction before any bid; no re-roll mid-round; reveal settled with `FHE.checkSignatures`, so forged results revert; every round's hands are in the `Settled` event.
