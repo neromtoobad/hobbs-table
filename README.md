@@ -13,7 +13,9 @@ Built for the **Zama Developer Program, Mainnet Season 5: Confidential Gaming**,
 - **Play:** https://hobbstable.nerom.site. Take your seat, then click **Hobb's Table** (bottom right), or walk to
   Quillon's Library in Emberfall. You need Sepolia and any EVM wallet, and a round costs well under 0.001 Sepolia ETH.
   Without a wallet, Hobb plays the open (classic, many-bid) table instead.
-- **Contract:** `SealedCups` at [`0x7c0B5252b6907494e9921fc3553E6E6ae058f495`](https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495) (Sepolia)
+- **Contract:** `SealedCups` at [`0x7c0B5252b6907494e9921fc3553E6E6ae058f495`](https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495) (Sepolia).
+  Source verified on [Sourcify](https://sourcify.dev/server/repo-ui/11155111/0x7c0B5252b6907494e9921fc3553E6E6ae058f495)
+  and [Blockscout](https://eth-sepolia.blockscout.com/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495?tab=contract).
 
 ## The game
 

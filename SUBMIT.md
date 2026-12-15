@@ -10,7 +10,8 @@
 - [x] Onchain randomness that players can verify (`FHE.randEuint8`, `FHE.checkSignatures` on the reveal)
 - [x] A full round played and verified end to end on Sepolia (README, "Proof it runs on Sepolia")
 - [x] Clear documentation (README)
-- [ ] Public GitHub repo (needs your go-ahead to create and push)
+- [x] Public GitHub repo: https://github.com/neromtoobad/hobbs-table
+- [x] Contract source verified on Sourcify and Blockscout
 - [ ] **3-minute video pitch by a real person.** Your face and your own voice. AI video or voice is not considered.
 - [ ] **X post** introducing the project
 - [ ] Form submitted (you click Submit)
@@ -80,7 +81,7 @@ if you can read Hobb."
 - **One-liner:** A 3D medieval world whose Library holds a Liar's Dice table where every die is encrypted. You see only your own cup, Hobb answers your bid with FHE on his sealed dice, and the reveal is verified onchain.
 - **Live app:** https://hobbstable.nerom.site
 - **Contract (Sepolia):** 0x7c0B5252b6907494e9921fc3553E6E6ae058f495
-- **Repo:** (after push) https://github.com/neromtoobad/hobbs-table
+- **Repo:** https://github.com/neromtoobad/hobbs-table
 - **Video:** (your upload link)
 - **X post:** (your post link)
 - **What stays confidential:** your five dice (ACL to you only), Hobb's five dice and his nerve (contract only until your bid is locked), and Hobb's call/raise decision and the result (computed on ciphertexts).
