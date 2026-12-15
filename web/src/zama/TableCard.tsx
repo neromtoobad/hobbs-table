@@ -52,6 +52,7 @@ export function SealedEntry() {
       <div className="zfoot">
         <Record led={led} />
         <span>Free to play: a round is three small Sepolia transactions. <a href={`${EXPLORER}/address/${CUPS}`} target="_blank" rel="noreferrer">SealedCups contract ↗</a></span>
+        <span className="zdisc">This project is not audited, endorsed or operated by Zama. Use at your own risk.</span>
       </div>
     </div>
   );

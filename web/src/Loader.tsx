@@ -26,6 +26,7 @@ export function Loader() {
         <div className="loader-bar"><i style={{ width: `${Math.max(pct, Loader.last = Math.max(Loader.last, pct))}%` }} /></div>
         <div className="loader-line">{ready ? 'Enter' : `${LINES[line]}…`}</div>
         <div className="loader-on"><span>Confidential table on</span><RobinhoodChain h={22} /><em>Protocol · Sepolia</em></div>
+        <div className="loader-disc">This project is not audited, endorsed or operated by Zama. Use at your own risk.</div>
       </div>
     </div>
   );

@@ -2,6 +2,9 @@
 
 **A 3D medieval game of Liar's Dice on the Zama Protocol, where every die is encrypted.**
 
+> **Disclaimer:** This project is not audited, endorsed or operated by Zama. Use at your own risk.
+
+
 **A whole 3D game world with one table where the dice really are hidden.** The realm of Vael has eight houses,
 towns, a capital, chariot races, and a hall game behind every keep's door. In this fork, Quillon's Library holds
 **Hobb's Table**, a game of Liar's Dice on the Zama Protocol. Every die is rolled onchain as an encrypted value.

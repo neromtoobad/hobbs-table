@@ -377,7 +377,7 @@ function Pause() {
           <dt>{TOUCH ? 'Map' : 'M'}</dt><dd>the map · click it to set a waypoint</dd>
           {!TOUCH && <><dt>N</dt><dd>music on or off</dd></>}
         </dl>
-        <footer><NearPill /><a href="https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495" target="_blank" rel="noreferrer">SealedCups on Sepolia</a><span>{onChain() ? `Playing on ${CHAIN.name} · ${short(CONTRACT)}` : 'Your purse and your road are kept in this browser.'}</span></footer>
+        <footer><NearPill /><a href="https://sepolia.etherscan.io/address/0x7c0B5252b6907494e9921fc3553E6E6ae058f495" target="_blank" rel="noreferrer">SealedCups on Sepolia</a><span>{onChain() ? `Playing on ${CHAIN.name} · ${short(CONTRACT)}` : 'Your purse and your road are kept in this browser.'}</span><span className="disc">This project is not audited, endorsed or operated by Zama. Use at your own risk.</span></footer>
       </nav>
     </div>
   );
