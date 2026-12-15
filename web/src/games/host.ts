@@ -22,6 +22,8 @@ export interface Result {
   grade?: number;
   /** In the Library: what the contract paid (gold), the round already settled by the bid. */
   paid?: number;
+  /** Hobb's sealed table: the round was played on the Zama Protocol and settled on Sepolia (see zama/table.ts). */
+  sealed?: boolean;
 }
 
 export interface GameDef {
@@ -95,6 +97,8 @@ export function beginRound() {
   if (session.busy) return;
   session.chainRound = undefined;
   session.leaving = 0;
+  // Hobb's table is free in this fork: the sealed round costs only Sepolia gas, and a win pays practice $CROWN.
+  if (r.house === LIBRARY) session.free = true;
   session.staked = r.house === LIBRARY ? (onChain() ? LIB_STAKE : session.free ? 0 : def.entry) : 0;
   session.live = onChain();
   session.lib = undefined;
@@ -126,7 +130,7 @@ export function beginRound() {
     const cost = entryOf(r.house);
     if (!playBurn(r.house, cost, def.name)) { session.error = `You need ${cost} practice $CROWN for the entry. Take some at the Aldous Mint.`; emitPlay(); return; }
   } else {
-    try { localStorage.setItem(freeKey, JSON.stringify([...freeUsed(), r.house])); } catch { /* private window */ }
+    try { if (!freeUsed().includes(r.house)) localStorage.setItem(freeKey, JSON.stringify([...freeUsed(), r.house])); } catch { /* private window */ }
   }
   session.free = false;
   session.phase = 'play'; session.round++; session.error = '';

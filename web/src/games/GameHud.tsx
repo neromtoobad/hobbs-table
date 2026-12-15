@@ -9,6 +9,8 @@ import { sigilURL } from '../realm/sigils.ts';
 import { useMemo } from 'react';
 import { JUDGED, LIB_STAKE, entryOf, held, joinedHouse } from '../chain/game.ts';
 import { CHAIN, onChain, useChain } from '../chain/evm.ts';
+import { SealedEntry, SealedResult } from '../zama/TableCard.tsx';
+import { hasWallet, zama } from '../zama/table.ts';
 
 export function GameHud() {
   const p = usePlay();
@@ -31,7 +33,9 @@ export function GameHud() {
       {session.leaving > performance.now() && (
         <div className="game-leave" style={style}>
           <b>Leave the table?</b>
-          <span>{lib
+          <span>{lib && zama.account
+            ? 'Your round stays open on Sepolia. Sit down again and Hobb picks it up where you left it.'
+            : lib
             ? (session.staked > 0 ? `The round counts as lost and your ${session.staked} ${live ? '$CROWN stake goes to the Library’s bank' : 'practice $CROWN stake stays on the table'}.` : 'The game counts as lost.')
             : live ? `The round counts as lost. The ${fmt(cost)} $CROWN entry is already paid.` : `The round counts as lost. The ${fmt(cost)} practice $CROWN entry is already paid.`}</span>
           {TOUCH ? <span className="leave-keys">Tap Leave again to go · Keep playing to stay</span> : <span className="leave-keys"><kbd>Esc</kbd> again to leave · any other key to keep playing</span>}
@@ -40,13 +44,15 @@ export function GameHud() {
     </>
   );
   if (session.phase === 'intro') return (
-    <div className="game-card" style={style}>
+    <div className={`game-card ${lib ? 'zcard' : ''}`} style={style}>
       {lib ? <div className="sig glyph"><SealGlyph seal="Library" size={64} /></div> : <img className="sig" src={sig} alt="" />}
       <small>{lib ? 'Quillon’s Library · across the table from Hobb Quillon' : `The hall of House ${h.name}`}</small>
-      <h2>{def.name}</h2>
+      <h2>{lib ? 'Hobb’s sealed table' : def.name}</h2>
+      {lib && <div className="zama-tag">Liar’s Dice, sealed with <img src="/zama-wordmark.svg" alt="Zama" /> FHE · Sepolia</div>}
       <p>{def.pitch}</p>
-      <div className="keys">{def.keys.filter(([k]) => !(lib && live && k === 'Space')).map(([k, v]) => <div key={k}><kbd>{k}</kbd><span>{v}</span></div>)}</div>
-      <div className="entry">
+      <div className="keys">{def.keys.filter(([k]) => !(lib && (live || hasWallet() || zama.account) && k === 'Space')).map(([k, v]) => <div key={k}><kbd>{k}</kbd><span>{v}</span></div>)}</div>
+      {lib && <SealedEntry />}
+      {!lib && <div className="entry">
         {live
           ? (lib
             ? <><b>Stake: {LIB_STAKE} $CROWN on the table.</b><span>It signs here, from your key. The contract rolls your five dice from that block; you make one bid, and Hobb’s five are rolled from the block that takes it. A true bid pays fair odds less 5% from the Library’s bank; a short one goes to the bank. No browser can report this win.</span></>
@@ -56,7 +62,7 @@ export function GameHud() {
           : session.free
           ? <><b>The house stands you this round.</b><span>After this, a round costs {fmt(cost)} practice $CROWN.</span></>
           : <><b>Entry: {fmt(cost)} practice $CROWN.</b><span>{held() >= cost ? `You hold ${fmt(held())}.` : 'Take some at the Aldous Mint first.'} Sign in to play for test $CROWN on {CHAIN.name}.</span></>}
-      </div>
+      </div>}
       {live && !lib && (judged
         ? <div className="verdict on">Judged: the contract rolls this round’s seed when you enter and replays your moves to decide the win.</div>
         : <div className="verdict">Score on your word: the chain can’t watch this game, so a win here adds no $CROWN. It still counts for your road.</div>)}
@@ -69,14 +75,15 @@ export function GameHud() {
   const r = session.result!;
   if (session.busy) return <div className="game-card result" style={style}><small>{def.name}</small><h2>One moment</h2><p>{c.busy || 'Waiting for the chain'}…</p></div>;
   return (
-    <div className={`game-card result ${r.won ? 'won' : 'lost'}`} style={style}>
-      <small>{def.name}</small>
+    <div className={`game-card result ${r.won ? 'won' : 'lost'} ${lib && r.sealed ? 'zcard' : ''}`} style={style}>
+      <small>{lib && r.sealed ? 'Hobb’s sealed table' : def.name}</small>
       <h2>{r.won ? 'Won' : 'Lost'}</h2>
       <p>{r.line}</p>
+      {lib && r.sealed && <SealedResult />}
       {r.won && live && <div className="entry"><b>{lib ? `+${session.payout.toFixed(2)} $CROWN from the Library’s bank, paid` : judged ? `A win in the hall of House ${h.name}, judged` : `A win in the hall of House ${h.name}, recorded`}</b><span>{lib ? 'The contract rolled both cups and paid the bid.' : judged ? 'The contract replayed your moves against the seed it rolled at the door and judged the win itself. It counts for your road.' : 'It counts for your road and the hall’s tally of wins. The chain can’t watch this game, so a reported win pays nothing: the entry was the transaction.'}</span></div>}
       {!r.won && live && <div className="entry"><b>{lib ? 'The stake goes to the Library’s bank' : 'The entry is spent'}</b><span>The round is closed. Try again whenever you like.</span></div>}
-      {r.won && !live && <div className="entry"><b>+{fmt(session.payout)} practice $CROWN {lib ? 'from the Library’s table' : `from the treasury of House ${h.name}`}</b><span>{lib ? 'Hobb nods. That one he’ll remember.' : `Favour with House ${h.name}: ${ledger.favour[room.house]}`}</span></div>}
-      <div className="go"><button disabled={session.busy} onClick={beginRound}><kbd>E</kbd> Again ({lib ? `${LIB_STAKE} $CROWN` : `${fmt(cost)} $CROWN`})</button><button className="ghost" onClick={quitGame}><kbd>Esc</kbd> Done</button></div>
+      {r.won && !live && <div className="entry"><b>+{fmt(session.payout)} practice $CROWN {lib ? 'from the Library’s table' : `from the treasury of House ${h.name}`}</b><span>{lib ? 'Hobb pays winners from his own purse. Spend it anywhere in the realm.' : `Favour with House ${h.name}: ${ledger.favour[room.house]}`}</span></div>}
+      <div className="go"><button disabled={session.busy} onClick={beginRound}><kbd>E</kbd> {lib ? 'Play again' : `Again (${fmt(cost)} $CROWN)`}</button><button className="ghost" onClick={quitGame}><kbd>Esc</kbd> Done</button></div>
     </div>
   );
 }

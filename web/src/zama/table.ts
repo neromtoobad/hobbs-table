@@ -9,11 +9,21 @@ import { EXPLORER, connectWallet, cups, publicClient, send } from './sepolia.ts'
 import { initFhe, publicDecrypt, userDecrypt } from './fhe.ts';
 
 export { EXPLORER, CUPS };
-export const zama = { wallet: undefined as WalletClient | undefined, account: undefined as Address | undefined, lastTx: undefined as Hex | undefined, version: 0 };
+export interface Steps { roll?: Hex; bid?: Hex; settle?: Hex }
+export const zama = {
+  wallet: undefined as WalletClient | undefined, account: undefined as Address | undefined, lastTx: undefined as Hex | undefined, version: 0,
+  /** This round's transactions, for the table's step tracker. */
+  steps: {} as Steps,
+  /** The ciphertext handles of Hobb's five dice this round: what the chain actually stores for his cup. */
+  hobb: [] as Hex[],
+  /** The last round's reveal, for the result card. */
+  last: undefined as Reveal | undefined,
+};
 const subs = new Set<() => void>();
 const emit = () => { zama.version++; subs.forEach((f) => f()); };
 export const onZama = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
+export const hasWallet = () => typeof window !== 'undefined' && !!(window as { ethereum?: unknown }).ethereum;
 export interface Reveal { won: boolean; hobbCalled: boolean; total: number; q: number; f: number; mine: number[]; hobb: number[]; tx: Hex; id: number }
 type Status = (line: string) => void;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -28,13 +38,25 @@ export async function connect() {
   return account;
 }
 
-const roundOf = (who: Address) => publicClient.readContract({ ...cups, functionName: 'roundOf', args: [who] });
+// Every read of the player's round is pinned to the block of their last transaction. Public RPC nodes lag each other
+// by a block or two, and a lagging node would otherwise serve the previous round: its dice handles are still valid
+// ciphertexts the player may decrypt, so the table would show last round's cup. A node that doesn't have the block yet
+// fails the read, and the read is tried again.
+let pin: bigint | undefined;
+const mined = <T extends { blockNumber: bigint }>(r: T) => { if (pin === undefined || r.blockNumber > pin) pin = r.blockNumber; return r; };
+async function fresh<T>(read: (at: { blockNumber?: bigint }) => Promise<T>, tries = 8): Promise<T> {
+  for (let i = 0; ; i++) {
+    try { return await read(pin === undefined ? {} : { blockNumber: pin }); }
+    catch (e) { if (i >= tries) throw e; await sleep(1500); }
+  }
+}
+const roundOf = (who: Address) => fresh((at) => publicClient.readContract({ ...cups, functionName: 'roundOf', args: [who], ...at }));
 
 async function peek(status: Status): Promise<number[]> {
   status('Sign once to lift your own cup: the Zama KMS re-encrypts your five dice for your key alone.');
   for (let tries = 0; ; tries++) {
     try {
-      const handles = await publicClient.readContract({ ...cups, functionName: 'myDice', args: [zama.account!] });
+      const handles = await fresh((at) => publicClient.readContract({ ...cups, functionName: 'myDice', args: [zama.account!], ...at }), 0);
       return await userDecrypt(handles, CUPS, zama.wallet!, zama.account!);
     } catch (e) {
       if (tries >= 12 || /reject|denied/i.test(String(e))) throw e;
@@ -48,13 +70,17 @@ async function peek(status: Status): Promise<number[]> {
 export async function sit(status: Status): Promise<number[]> {
   status('Connecting your wallet to Sepolia…');
   await connect();
+  zama.steps = {}; zama.hobb = []; emit();
   let [phase] = await roundOf(zama.account!);
-  if (phase === 2) { status('Your last bid is still on the table: lifting those cups first…'); await reveal(status); phase = 0; }
+  if (phase === 2) { status('Your last bid is still on the table: lifting those cups first…'); await reveal(status); phase = 0; zama.steps = {}; }
   if (phase === 0) {
     status('Shaking the cups: confirm the roll in your wallet (ten dice, rolled as ciphertexts).');
-    const r = await send(zama.wallet!, zama.account!, 'roll');
-    zama.lastTx = r.transactionHash; emit();
+    const r = mined(await send(zama.wallet!, zama.account!, 'roll'));
+    zama.lastTx = r.transactionHash; zama.steps = { roll: r.transactionHash }; emit();
   }
+  // Hobb's cup as the chain holds it: five ciphertext handles. Shown at the table; nobody can decrypt them yet.
+  fresh((at) => publicClient.readContract({ ...cups, functionName: 'hobbDice', args: [zama.account!], ...at }))
+    .then((h) => { zama.hobb = [...h] as Hex[]; emit(); }).catch(() => {});
   return peek(status);
 }
 
@@ -65,7 +91,7 @@ async function reveal(status: Status): Promise<Reveal> {
   let dec: Awaited<ReturnType<typeof publicDecrypt>> | undefined;
   for (let tries = 0; !dec; tries++) {
     try {
-      const handles = await publicClient.readContract({ ...cups, functionName: 'revealHandles', args: [zama.account!] });
+      const handles = await fresh((at) => publicClient.readContract({ ...cups, functionName: 'revealHandles', args: [zama.account!], ...at }), 0);
       const d = await publicDecrypt(handles);
       await publicClient.simulateContract({ ...cups, functionName: 'settle', args: [zama.account!, d.abiEncodedCleartexts, d.decryptionProof], account: zama.account! });
       dec = d;
@@ -76,15 +102,17 @@ async function reveal(status: Status): Promise<Reveal> {
     }
   }
   status('Both cups lift: confirm in your wallet, and the contract checks the KMS signatures.');
-  const receipt = await send(zama.wallet!, zama.account!, 'settle', [zama.account!, dec.abiEncodedCleartexts, dec.decryptionProof]);
-  zama.lastTx = receipt.transactionHash; emit();
+  const receipt = mined(await send(zama.wallet!, zama.account!, 'settle', [zama.account!, dec.abiEncodedCleartexts, dec.decryptionProof]));
+  zama.lastTx = receipt.transactionHash; zama.steps = { ...zama.steps, settle: receipt.transactionHash }; emit();
   for (const log of receipt.logs) {
     if (log.address.toLowerCase() !== CUPS.toLowerCase()) continue;
     try {
       const ev = decodeEventLog({ abi, data: log.data, topics: log.topics });
       if (ev.eventName === 'Settled') {
         const a = ev.args as unknown as { won: boolean; hobbCalled: boolean; total: number; q: number; f: number; mine: readonly number[]; hobb: readonly number[]; id: number };
-        return { won: a.won, hobbCalled: a.hobbCalled, total: a.total, q: a.q, f: a.f, mine: [...a.mine], hobb: [...a.hobb], tx: receipt.transactionHash, id: a.id };
+        zama.last = { won: a.won, hobbCalled: a.hobbCalled, total: a.total, q: a.q, f: a.f, mine: [...a.mine], hobb: [...a.hobb], tx: receipt.transactionHash, id: Number(a.id) };
+        emit();
+        return zama.last;
       }
     } catch { /* not ours */ }
   }
@@ -97,19 +125,21 @@ export const liftCups = (status: Status) => reveal(status);
 /** Lock one bid, then lift both cups. */
 export async function bidAndReveal(q: number, f: number, status: Status): Promise<Reveal> {
   status('Confirm your bid in your wallet. Hobb will answer on his sealed dice.');
-  const r = await send(zama.wallet!, zama.account!, 'bid', [q, f]);
-  zama.lastTx = r.transactionHash; emit();
+  const r = mined(await send(zama.wallet!, zama.account!, 'bid', [q, f]));
+  zama.lastTx = r.transactionHash; zama.steps = { ...zama.steps, bid: r.transactionHash }; emit();
   return reveal(status);
 }
 
-export interface Ledger { rounds: number; players: number; me?: { wins: number; losses: number; streak: number; best: number } }
+export interface Ledger { rounds: number; players: number; eth?: number; me?: { wins: number; losses: number; streak: number; best: number } }
 export async function ledger(): Promise<Ledger> {
-  const [rounds, players] = await Promise.all([
-    publicClient.readContract({ ...cups, functionName: 'roundsPlayed' }),
-    publicClient.readContract({ ...cups, functionName: 'playerCount' }),
-  ]);
-  const me = zama.account ? await publicClient.readContract({ ...cups, functionName: 'records', args: [zama.account] }) : undefined;
-  return { rounds: Number(rounds), players: Number(players), me: me && { wins: me[0], losses: me[1], streak: me[2], best: me[3] } };
+  const [rounds, players] = await fresh((at) => Promise.all([
+    publicClient.readContract({ ...cups, functionName: 'roundsPlayed', ...at }),
+    publicClient.readContract({ ...cups, functionName: 'playerCount', ...at }),
+  ]));
+  const who = zama.account;
+  const me = who ? await fresh((at) => publicClient.readContract({ ...cups, functionName: 'records', args: [who], ...at })) : undefined;
+  const wei = zama.account ? await publicClient.getBalance({ address: zama.account }).catch(() => undefined) : undefined;
+  return { rounds: Number(rounds), players: Number(players), eth: wei === undefined ? undefined : Number(wei) / 1e18, me: me && { wins: me[0], losses: me[1], streak: me[2], best: me[3] } };
 }
 
 // DEV only (never in a production build): seat a local test key as the wallet, signing EIP-712 like a wallet would,

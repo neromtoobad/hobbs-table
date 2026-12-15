@@ -8,14 +8,14 @@
 // when your bid needs more than his count plus his (sealed) nerve, otherwise he raises by one and you call him. Then
 // both cups are made publicly decryptable and the round is settled onchain with the KMS proof. See src/zama/table.ts.
 // Without a wallet it's the classic game against Hobb, many bids, first to lose five dice loses.
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { burst, voice } from '../realm/sound.ts';
 import type { Room } from '../realm/rooms.ts';
 import { usePlay } from '../realm/play.ts';
 import { gameKeys, gameUi, register, session, type Result } from './host.ts';
-import { EXPLORER, bidAndReveal, liftCups, sit, zama } from '../zama/table.ts';
+import { EXPLORER, bidAndReveal, liftCups, onZama, sit, zama } from '../zama/table.ts';
 
 const TOP = 1.95;      // table height
 const START = 5;       // dice each
@@ -34,6 +34,8 @@ const cupGeo = (() => {
 })();
 const cupMat = new THREE.MeshStandardMaterial({ color: '#4a2a18', roughness: 0.72 });
 const bandMat = new THREE.MeshStandardMaterial({ color: '#c9a24a', roughness: 0.35, metalness: 0.8 });
+// The seal on Hobb's cup at the sealed table: Zama yellow, glowing while his dice are still ciphertexts.
+const sealMat = new THREE.MeshStandardMaterial({ color: '#ffd208', emissive: '#ffd208', emissiveIntensity: 0.6, roughness: 0.4 });
 /** Faces in BoxGeometry order (+x, −x, +y, −y, +z, −z); opposite faces add to 7. */
 const FACE_ORDER = [3, 4, 1, 6, 2, 5];
 function faceTexture(n: number, hot: boolean) {
@@ -125,7 +127,7 @@ type Phase = 'roll' | 'peek' | 'bid' | 'wait' | 'reveal' | 'over';
 interface Quote { have: number; ge: number; le: number }
 const ui = gameUi({
   phase: 'roll' as Phase, turn: 'you' as Who, you: START, him: START, yours: [] as number[],
-  wager: false, quote: undefined as Quote | undefined, status: '', tx: '', hobbCalled: false,
+  wager: false, quote: undefined as Quote | undefined, status: '', tx: '', hobbCalled: false, his: [] as number[],
   bid: undefined as Bid | undefined, pick: { q: 1, f: 2 }, line: 'Hobb rattles his cup.', who: '', reveal: undefined as undefined | { n: number; ok: boolean; loser: Who },
 });
 
@@ -147,6 +149,7 @@ function Play({ room, end }: { room: Room; end: (r: Result) => void }) {
   const camera = useThree((st) => st.camera);
   const s = useRef<S>({ phase: 'roll', t: 0, turn: 'you', starter: Math.random() < 0.5 ? 'you' : 'him', yours: [], his: [], you: START, him: START, think: 0, nextRattle: 0, done: false, sealed: true, ready: false, hobbCalled: false, lift: [0, 0], rattle: [0, 0], knock: [0, 0], cover: false, lean: 0, seeded: false }).current;
   const cups = useRef<(THREE.Group | null)[]>([]);
+  const seal = useRef<THREE.Mesh>(null);
   const dice = useRef<(THREE.Group | null)[]>([]);
   const faces = useRef<(THREE.Mesh | null)[]>([]);
   const yaws = useMemo(() => Array.from({ length: START * 2 }, () => Math.random() * Math.PI * 2), []);
@@ -177,7 +180,7 @@ function Play({ room, end }: { room: Room; end: (r: Result) => void }) {
   const sitDown = () => {
     s.yours = []; s.his = []; s.bid = undefined; s.reveal = undefined; s.ready = false;
     s.phase = 'roll'; s.t = 0; s.turn = 'you';
-    ui.set({ phase: 'roll', wager: true, you: START, him: START, yours: [], bid: undefined, reveal: undefined, turn: 'you', status: '', tx: '' });
+    ui.set({ phase: 'roll', wager: true, you: START, him: START, yours: [], his: [], bid: undefined, reveal: undefined, turn: 'you', status: '', tx: '' });
     tell('Hobb pushes the sealed cups across. “These dice are rolled in the dark. Not even I can see mine.”');
     sit(status).then((mine) => {
       if (s.done || !alive.current) return;
@@ -203,7 +206,7 @@ function Play({ room, end }: { room: Room; end: (r: Result) => void }) {
       s.his = r.hobb; s.yours = r.mine; s.hobbCalled = r.hobbCalled;
       s.reveal = { n: r.total, ok: r.won, loser: r.won ? 'him' : 'you' };
       s.phase = 'reveal'; s.t = 0;
-      ui.set({ phase: 'reveal', reveal: s.reveal, hobbCalled: r.hobbCalled, status: '', tx: r.tx });
+      ui.set({ phase: 'reveal', reveal: s.reveal, hobbCalled: r.hobbCalled, his: r.hobb, yours: r.mine, status: '', tx: r.tx });
       say(r.hobbCalled ? any(LINES.call) : `I’ll raise: ${bidText({ q: q + 1, f })}. Call me if you dare.`);
     }).catch((e: Error) => {
       if (s.done || !alive.current) return;
@@ -316,7 +319,7 @@ function Play({ room, end }: { room: Room; end: (r: Result) => void }) {
       if (s.t > 1.2 && s.t - dt <= 1.2) {
         burst(900, 1, 0.06, 0.3);
         const shown = `${NUM[r.n] ?? r.n} ${r.n === 1 ? FACE_NAME[b.f].replace(/s$/, '').replace('sixe', 'six') : FACE_NAME[b.f]} on the table.`;
-        tell(`${shown} ${s.hobbCalled ? `He called: you needed at least ${NUM[b.q]}.` : `He raised to ${NUM[b.q + 1]}: you needed at most ${NUM[b.q]}.`} ${r.ok ? 'You take the round.' : 'Hobb takes the round.'}`);
+        tell(`${shown.replace(/^./, (c) => c.toUpperCase())} ${s.hobbCalled ? `He called: you needed at least ${NUM[b.q]}.` : `He raised to ${NUM[b.q + 1]}: you needed at most ${NUM[b.q]}.`} ${r.ok ? 'You take the round.' : 'Hobb takes the round.'}`);
       }
       if (s.t > 3.4 && s.t - dt <= 3.4) say(any(r.ok ? LINES.heLoses : LINES.heWins));
       if (s.t > 5.2) { s.phase = 'over'; s.t = 0; ui.set({ phase: 'over' }); if (r.ok) burst(1800, 3, 0.05, 0.5); }
@@ -325,7 +328,7 @@ function Play({ room, end }: { room: Room; end: (r: Result) => void }) {
         s.done = true;
         const r = s.reveal!, b = s.bid!;
         const how = s.hobbCalled ? 'Hobb called “Liar!”' : `Hobb raised to ${bidText({ q: b.q + 1, f: b.f })}`;
-        end({ won: r.ok, score: r.n, grade: 1, line: `You bid ${bidText(b)}; ${how}; the cups showed ${NUM[r.n] ?? r.n}. Sealed with Zama FHE and settled on Sepolia.` });
+        end({ won: r.ok, score: r.n, grade: 1, sealed: true, line: `You bid ${bidText(b)}. ${how}. The cups showed ${r.n === 0 ? 'none' : NUM[r.n] ?? r.n}.` });
         return;
       }
     } else if (s.phase === 'bid') {
@@ -401,6 +404,12 @@ function Play({ room, end }: { room: Room; end: (r: Result) => void }) {
       x += side * lift * 0.95; y += up + lift * 0.42; z -= side * lift * 0.15;
       g.position.set(x, y, z); g.rotation.set(rx, 0, -side * lift * (Math.PI / 2));
     }
+    // The seal on Hobb's cup: there while his dice are ciphertexts, gone the moment the cups lift.
+    if (seal.current) {
+      const on = s.sealed && !reveal ? 1 : 0, k = seal.current.scale.x + (on - seal.current.scale.x) * (1 - Math.exp(-dt * 8));
+      seal.current.scale.setScalar(Math.max(0.001, k));
+      sealMat.emissiveIntensity = 0.45 + Math.sin(T * 3.2) * 0.25 + (s.phase === 'wait' ? 0.5 : 0);
+    }
     // ---- The dice, with the matching ones lit gold at the reveal (and kept lit to the end of it).
     const showYours = s.phase !== 'roll';
     const counted = s.phase === 'over' || s.t > 0.75;
@@ -446,6 +455,7 @@ function Play({ room, end }: { room: Room; end: (r: Result) => void }) {
         <group key={i} ref={(g) => { cups.current[i] = g; }} position={[0, TOP, (i === 0 ? 1 : -1) * CUP_Z]}>
           <mesh geometry={cupGeo} material={cupMat} castShadow />
           <mesh position-y={0.62} rotation-x={Math.PI / 2} material={bandMat}><torusGeometry args={[0.39, 0.022, 6, 36]} /></mesh>
+          {i === 1 && <mesh ref={seal} position={[0, 0.62, 0.4]} rotation-x={Math.PI / 2} material={sealMat} scale={0.001}><cylinderGeometry args={[0.1, 0.1, 0.035, 24]} /></mesh>}
         </group>
       ))}
       {Array.from({ length: START * 2 }, (_, i) => (
@@ -458,13 +468,46 @@ function Play({ room, end }: { room: Room; end: (r: Result) => void }) {
 }
 
 const PIPS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+const useZama = () => { useSyncExternalStore(onZama, () => zama.version); return zama; };
+const shortHandle = (h: string) => h.slice(2, 10);
 function WagerHud() {
-  const s = ui.use();
+  const s = ui.use(), z = useZama();
   const q = s.quote, mine = s.phase === 'bid';
+  const revealed = s.his.length > 0, face = (s.bid ?? s.pick).f;
+  // The round's four steps, each linked to its transaction once it is mined.
+  const steps: [string, string | undefined, boolean][] = [
+    ['Roll', z.steps.roll, !!z.steps.roll || s.yours.length > 0],
+    ['Decrypt', undefined, s.yours.length > 0],
+    ['Bid', z.steps.bid, !!z.steps.bid || revealed],
+    ['Reveal', z.steps.settle, revealed],
+  ];
+  const now = steps.findIndex(([, , done]) => !done);
   return (
-    <div className="game-hud dice">
+    <div className="game-hud dice sealed">
       <div className="zama-tag">Sealed with <img src="/zama-wordmark.svg" alt="Zama" /> FHE · Sepolia</div>
-      {s.yours.length > 0 && <div className="mine">Your cup, decrypted for you alone: {s.yours.map((d, i) => <b key={i} className={(s.bid ?? s.pick) && d === (s.bid ?? s.pick).f ? 'hit' : ''}>{PIPS[d]}</b>)}</div>}
+      <ol className="zsteps">
+        {steps.map(([name, tx, done], i) => (
+          <li key={name} className={done ? 'done' : i === now ? 'now' : ''}>
+            {tx ? <a href={`${EXPLORER}/tx/${tx}`} target="_blank" rel="noreferrer" title="Open this transaction on Etherscan">{name} ↗</a> : name}
+          </li>
+        ))}
+      </ol>
+      <div className="cuprow">
+        <span>Hobb’s cup{revealed ? ', revealed' : ', as the chain stores it'}</span>
+        <div className="cells">
+          {revealed
+            ? s.his.map((d, i) => <b key={i} className={d === face ? 'hit' : ''}>{PIPS[d]}</b>)
+            : Array.from({ length: START }, (_, i) => <i key={i} className="ct" title={z.hobb[i] ?? 'ciphertext handle'}>{z.hobb[i] ? shortHandle(z.hobb[i]) : '······'}</i>)}
+        </div>
+      </div>
+      <div className="cuprow">
+        <span>Your cup{s.yours.length ? ', decrypted for you alone' : ', still encrypted'}</span>
+        <div className="cells">
+          {s.yours.length
+            ? s.yours.map((d, i) => <b key={i} className={d === face ? 'hit' : ''}>{PIPS[d]}</b>)
+            : Array.from({ length: START }, (_, i) => <i key={i} className="ct">······</i>)}
+        </div>
+      </div>
       {s.bid && <div className="big">You bid: {bidText(s.bid)}</div>}
       <div className="line">{s.who && <b>{s.who}: </b>}{s.line}</div>
       {mine && (
@@ -473,11 +516,13 @@ function WagerHud() {
         </div>
       )}
       {mine && q && (
-        <div className="hint wrap">You hold {NUM[q.have] ?? q.have} · if Hobb calls “Liar!” you win {(q.ge * 100).toFixed(0)}% · if he raises, {(q.le * 100).toFixed(0)}%. He decides on his sealed cup.</div>
+        <div className="odds">
+          <div><b>{(q.ge * 100).toFixed(0)}%</b><span>if Hobb calls “Liar!”<br />you need at least {NUM[s.pick.q] ?? s.pick.q}</span></div>
+          <div><b>{(q.le * 100).toFixed(0)}%</b><span>if Hobb raises<br />you need at most {NUM[s.pick.q] ?? s.pick.q}</span></div>
+        </div>
       )}
       {mine && <div className="hint"><kbd>E</kbd> bid {bidText(s.pick)} · one bid, then both cups lift</div>}
-      {s.status && <div className="hint zstatus">{s.status}</div>}
-      {s.tx && <div className="hint wrap"><a href={`${EXPLORER}/tx/${s.tx}`} target="_blank" rel="noreferrer">Last transaction on Sepolia ↗</a></div>}
+      {s.status && <div className="hint zstatus"><i className="spin" />{s.status}</div>}
     </div>
   );
 }
@@ -508,7 +553,7 @@ function Hud() {
 
 register({
   id: 'dice', name: 'Liar’s Dice',
-  pitch: 'Hobb’s sealed table. Ten dice are rolled on the Zama Protocol as encrypted values: you decrypt only your own five, and nobody can read Hobb’s. Make one bid on how many of a face lie under both cups. Hobb answers on his sealed cup inside FHE: “Liar!” (you need at least that many) or a raise (you need at most). Then both cups lift, verified onchain. Needs a wallet on Sepolia.',
+  pitch: 'One bid against Hobb’s sealed cup. Say how many of one face lie under both cups. If Hobb calls “Liar!”, you need at least that many. If he raises, you need at most.',
   keys: [['W S', 'how many'], ['A D', 'which face'], ['E', 'bid'], ['Space', 'call “Liar!”'], ['Esc', 'leave']],
   entry: 1,
   Station, Play, Hud,
