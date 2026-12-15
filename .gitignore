@@ -5,3 +5,10 @@ dist
 .vercel
 .DS_Store
 npmweb.log
+video/frames/
+video/*.mp4
+video/frames.json
+video/frames.txt
+video/src.mp4
+video/cap/
+video/*.png
