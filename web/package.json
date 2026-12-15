@@ -1,7 +1,6 @@
 {
-  "name": "sealed-cups-web",
+  "name": "crownfall-web",
   "private": true,
-  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,15 +9,22 @@
   },
   "dependencies": {
     "@fhevm/sdk": "^0.14.9",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "viem": "^2.55.19"
+    "@react-three/drei": "9.117.3",
+    "@react-three/fiber": "8.17.10",
+    "@react-three/postprocessing": "2.19.1",
+    "postprocessing": "6.39.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "simplex-noise": "4.0.3",
+    "three": "0.170.0",
+    "viem": "2.38.0"
   },
   "devDependencies": {
-    "@types/react": "^18.3.33",
-    "@types/react-dom": "^18.3.7",
-    "@vitejs/plugin-react": "^4.7.0",
-    "typescript": "^5.9.3",
-    "vite": "^6.4.6"
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@types/three": "0.170.0",
+    "@vitejs/plugin-react": "4.3.4",
+    "typescript": "5.7.2",
+    "vite": "6.0.7"
   }
 }
