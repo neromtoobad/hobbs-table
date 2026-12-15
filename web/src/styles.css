@@ -834,7 +834,7 @@ html.touch .watch-hud span { display: none; }
 .zama-pill .net, .zama-pill .arb { color: #ffd208; }
 .game-hud .zama-tag { display: inline-flex; align-items: center; gap: 6px; align-self: center; background: #ffd208; color: #111; font-weight: 600; font-size: 12px; border-radius: 999px; padding: 3px 10px; }
 .game-hud .zama-tag img { height: 9px; display: block; }
-.game-hud .status { color: #ffd208; }
+.game-hud .zstatus { color: #ffd208; }
 .game-hud a { color: #ffd208; }
 .sealed-table-btn { position: fixed; right: 16px; bottom: 96px; z-index: 90; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
   background: #ffd208; color: #111; border: 0; border-radius: 10px; padding: 9px 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); text-align: left; }
@@ -843,6 +843,6 @@ html.touch .watch-hud span { display: none; }
 .sealed-table-btn .zs img { height: 8px; display: block; }
 .sealed-table-btn:hover { transform: translateY(-1px); }
 /* The sealed table's status and Etherscan link wrap inside the dice panel, and stay visible on touch screens. */
-.game-hud.dice .hint.status, .game-hud.dice .hint.wrap { display: block; white-space: normal; line-height: 1.35; font-size: 14px; }
-html.touch .game-hud.dice .hint.status, html.touch .game-hud.dice .hint.wrap { display: block; }
+.game-hud.dice .hint.zstatus, .game-hud.dice .hint.wrap { display: block; white-space: normal; line-height: 1.35; font-size: 14px; }
+html.touch .game-hud.dice .hint.zstatus, html.touch .game-hud.dice .hint.wrap { display: block; }
 .game-hud.dice .zama-tag { margin-bottom: 10px; }

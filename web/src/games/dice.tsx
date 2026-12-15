@@ -476,7 +476,7 @@ function WagerHud() {
         <div className="hint wrap">You hold {NUM[q.have] ?? q.have} · if Hobb calls “Liar!” you win {(q.ge * 100).toFixed(0)}% · if he raises, {(q.le * 100).toFixed(0)}%. He decides on his sealed cup.</div>
       )}
       {mine && <div className="hint"><kbd>E</kbd> bid {bidText(s.pick)} · one bid, then both cups lift</div>}
-      {s.status && <div className="hint status">{s.status}</div>}
+      {s.status && <div className="hint zstatus">{s.status}</div>}
       {s.tx && <div className="hint wrap"><a href={`${EXPLORER}/tx/${s.tx}`} target="_blank" rel="noreferrer">Last transaction on Sepolia ↗</a></div>}
     </div>
   );
